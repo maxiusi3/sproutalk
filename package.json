@@ -1,0 +1,17 @@
+{
+  "name": "justalk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spike": "vite --open /spike/",
+    "build": "tsc && vite build",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.5"
+  }
+}
