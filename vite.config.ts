@@ -2,6 +2,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import { ART_LIST } from './src/art/manifest.ts';
+import { XMAS_ART_LIST } from './src/art/xmas-manifest.ts';
 
 export default defineConfig(({ mode }) => ({
   // 相对路径，打包结果放到任何目录下都能打开。
@@ -12,7 +13,7 @@ export default defineConfig(({ mode }) => ({
     apply: 'build',
     generateBundle() {
       // Do not publish archived originals or other files added to public/.
-      for (const asset of ART_LIST) {
+      for (const asset of [...ART_LIST, ...XMAS_ART_LIST]) {
         this.emitFile({ type: 'asset', fileName: asset.file, source: readFileSync(new URL(`./public/${asset.file}`, import.meta.url)) });
       }
       if (mode === 'ipad-test') {
