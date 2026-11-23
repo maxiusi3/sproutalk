@@ -48,7 +48,8 @@ export interface PromptPlan {
 }
 
 export type PromptEvent =
-  | { type: 'success'; verdict: 'hit' | 'partial'; item: PromptItem; index: number; bossHp: number }
+  | { type: 'success'; verdict: 'hit' | 'partial'; item: PromptItem; index: number; bossHp: number; combo: number }
+  | { type: 'stageChanged'; stage: number }
   | { type: 'fail'; item: PromptItem; lifeLost: boolean }
   | { type: 'silence' }
   | { type: 'correctionStarted' }
@@ -65,6 +66,8 @@ export class PromptSim {
   phase: PromptPhase = 'playing';
   stars = 0;
   bossHp: number;
+  combo = 0;
+  maxCombo = 0;
 
   private consecutiveMisses = 0;
   private consecutiveSilences = 0;
@@ -88,6 +91,12 @@ export class PromptSim {
 
   get ended(): boolean {
     return this.phase === 'won' || this.phase === 'lost';
+  }
+
+  get accuracy(): number {
+    const { hit, partial, miss } = this.stats;
+    const total = hit + partial + miss;
+    return total === 0 ? 0 : (hit + partial / 2) / total;
   }
 
   /** 规划当前回合的提示音与示范方式。 */
@@ -129,6 +138,8 @@ export class PromptSim {
 
     if (verdict === 'hit' || verdict === 'partial') {
       this.consecutiveMisses = 0;
+      this.combo++;
+      this.maxCombo = Math.max(this.maxCombo, this.combo);
       if (this.phase === 'correcting') {
         this.phase = 'playing';
         this.correctionTries = 0;
@@ -137,12 +148,19 @@ export class PromptSim {
       const completedIndex = this.index;
       this.index++;
       this.bossHp = Math.max(0, this.bossHp - 1);
-      events.push({ type: 'success', verdict, item, index: completedIndex, bossHp: this.bossHp });
+      events.push({ type: 'success', verdict, item, index: completedIndex, bossHp: this.bossHp, combo: this.combo });
+      if (this.index < this.level.prompts.length) {
+        const nextStage = this.level.prompts[this.index].stage;
+        if (nextStage !== undefined && item.stage !== undefined && nextStage !== item.stage) {
+          events.push({ type: 'stageChanged', stage: nextStage });
+        }
+      }
       this.checkWon(events);
       return events;
     }
 
     // miss
+    this.combo = 0;
     if (this.phase === 'correcting') {
       this.correctionTries++;
       events.push({ type: 'fail', item, lifeLost: false });

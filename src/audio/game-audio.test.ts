@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GameAudio, MAX_VOICES } from './game-audio';
 import { findLineScore, midiToHz } from './song-melody';
+import { findXmasLineScore } from './xmas-melody';
 
 class Param {
   value = 1;
@@ -199,6 +200,31 @@ describe('game audio bus', () => {
     expect(frequencies.map((hz) => Math.round(hz))).toEqual(
       score.notes.map((note) => Math.round(midiToHz(note.midi))),
     );
+    stop?.();
+    expect(f.context.oscillators.every((node) => node.outputs.size === 0)).toBe(true);
+  });
+
+  it('plays ascending festive jingleChime combos and respects silent state', async () => {
+    const f = fixture();
+    await f.audio.unlock();
+    f.audio.playXmas('jingleChime', 0);
+    f.audio.playXmas('jingleChime', 3);
+    expect(f.context.oscillators.length).toBe(6);
+    expect(f.context.oscillators[3].frequency.value).toBeGreaterThan(f.context.oscillators[0].frequency.value);
+
+    f.audio.setMuted(true);
+    const before = f.context.oscillators.length;
+    f.audio.playXmas('fanfare');
+    expect(f.context.oscillators.length).toBe(before);
+  });
+
+  it('schedules glockenspiel Christmas melody with chords and stops cleanly', async () => {
+    const f = fixture();
+    await f.audio.unlock();
+    const score = findXmasLineScore('Jingle bells, jingle bells')!;
+    const stop = f.audio.playXmasMelody(score, 0.85);
+    expect(stop).toBeTypeOf('function');
+    expect(f.context.oscillators.length).toBeGreaterThan(score.notes.length);
     stop?.();
     expect(f.context.oscillators.every((node) => node.outputs.size === 0)).toBe(true);
   });

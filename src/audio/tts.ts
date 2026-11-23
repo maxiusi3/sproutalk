@@ -6,6 +6,7 @@ import { gameAudio } from '../game/audio';
 import { displayWords } from '../judge/judge';
 import { SINGING_TRACKS } from './singing-tracks';
 import { findLineScore, scoreDurationSeconds, wordCharOffsets } from './song-melody';
+import { findXmasLineScore } from './xmas-melody';
 
 export interface SpeakOptions {
   rate?: number;
@@ -70,6 +71,29 @@ export function say(text: string, options: SpeakOptions = {}): Promise<string | 
   stopSpeaking();
   if (options.signal?.aborted) return Promise.resolve('tts-aborted');
   return speakWithSynthesis(text, options);
+}
+
+/** 圣诞歌句优先叠加钟琴/八音盒旋律与人声示范；无曲谱或测试桩环境直接走 say()。 */
+export async function singXmasOrSay(text: string, options: SpeakOptions = {}): Promise<string | undefined> {
+  if (options.signal?.aborted) return 'tts-aborted';
+  const score = findXmasLineScore(text);
+  const canPlayMelody = Boolean(
+    score
+    && !hasMockedSpeechSynthesis()
+    && typeof window !== 'undefined'
+    && ('AudioContext' in window || 'webkitAudioContext' in window),
+  );
+  let stopMelody: (() => void) | undefined;
+  if (canPlayMelody && score) {
+    if (!gameAudio.ready) await gameAudio.unlock();
+    if (options.signal?.aborted) return 'tts-aborted';
+    stopMelody = gameAudio.playXmasMelody(score, options.rate ?? 0.85);
+  }
+  try {
+    return await say(text, options);
+  } finally {
+    stopMelody?.();
+  }
 }
 
 /** 领唱示范一段英文歌句，唱完后 resolve；出错或中止时 resolve 错误描述，不会 reject。 */

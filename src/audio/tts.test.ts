@@ -3,7 +3,7 @@ import { CATALOG } from '../content/catalog';
 import { displayWords } from '../judge/judge';
 import { SINGING_TRACKS } from './singing-tracks';
 import { findLineScore, midiToHz, wordCharOffsets } from './song-melody';
-import { hasSingingVoice, say, speak, stopSpeaking } from './tts';
+import { hasSingingVoice, say, singXmasOrSay, speak, stopSpeaking } from './tts';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -91,4 +91,23 @@ it('hasSingingVoice distinguishes pitched catalog lines from spoken Christmas pr
   expect(hasSingingVoice('Twinkle, twinkle, little star')).toBe(true);
   expect(hasSingingVoice('Jingle bells, jingle bells')).toBe(false);
   expect(hasSingingVoice('Fly up!')).toBe(false);
+});
+
+it('singXmasOrSay falls back cleanly to say() when speechSynthesis is mocked', async () => {
+  vi.useFakeTimers();
+  class FakeUtterance {
+    onend: (() => void) | null = null;
+    constructor(readonly text: string) {}
+  }
+  const synth = {
+    speak: vi.fn((u: FakeUtterance) => setTimeout(() => u.onend?.(), 10)),
+    cancel: vi.fn(),
+  };
+  vi.stubGlobal('window', { speechSynthesis: synth });
+  vi.stubGlobal('speechSynthesis', synth);
+  vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+  const res = singXmasOrSay('Jingle bells, jingle bells', { rate: 0.85 });
+  await vi.advanceTimersByTimeAsync(10);
+  await expect(res).resolves.toBeUndefined();
+  expect(synth.speak).toHaveBeenCalledOnce();
 });

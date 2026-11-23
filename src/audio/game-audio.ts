@@ -2,6 +2,7 @@ import type { AudioCapture } from './audio-capture';
 import { midiToHz, scoreDurationSeconds, type LineScore } from './song-melody';
 import { SINGING_TRACKS } from './singing-tracks';
 import { displayWords } from '../judge/judge';
+import type { XmasLineScore } from './xmas-melody';
 
 export const MAX_VOICES = 8;
 const EFFECTS = {
@@ -13,6 +14,27 @@ const EFFECTS = {
   lost: { from: 240, to: 180, duration: 0.4 },
 } as const;
 export type SoundEffect = keyof typeof EFFECTS;
+
+export type XmasEffect =
+  | 'jingleChime'
+  | 'sleighBells'
+  | 'whoosh'
+  | 'giftPop'
+  | 'bossBoom'
+  | 'softBonk'
+  | 'fanfare'
+  | 'starTick';
+
+const MAJOR_CLIMB = [0, 2, 4, 5, 7, 9, 11, 12, 14] as const;
+
+interface ToneSpec {
+  freq: number;
+  toFreq?: number;
+  type: OscillatorType;
+  offset: number;
+  duration: number;
+  peak: number;
+}
 
 function decodeBase64(b64: string): ArrayBuffer {
   const binary = atob(b64);
@@ -95,6 +117,161 @@ export class GameAudio {
       oscillator.start(now);
       oscillator.stop(now + duration + 0.02);
     } catch { release(); }
+  }
+
+  /** 播放圣诞主题多声部反馈音效（随连击大调升调的钟琴、雪橇铃铛、礼盒叮咚、Boss 重击与胜利号角）。 */
+  playXmas(effect: XmasEffect, combo = 0): void {
+    const context = this.context;
+    const master = this.master;
+    if (!context || !master || !this.ready || this.silent) return;
+
+    const step = MAJOR_CLIMB[Math.min(MAJOR_CLIMB.length - 1, Math.max(0, Math.floor(combo)))];
+    const mult = 2 ** (step / 12);
+    let specs: ToneSpec[];
+
+    switch (effect) {
+      case 'jingleChime':
+        specs = [
+          { freq: 523.25 * mult, type: 'sine', offset: 0, duration: 0.18, peak: 0.22 },
+          { freq: 659.25 * mult, type: 'triangle', offset: 0.055, duration: 0.18, peak: 0.18 },
+          { freq: 783.99 * mult, type: 'sine', offset: 0.11, duration: 0.24, peak: 0.24 },
+        ];
+        break;
+      case 'sleighBells':
+        specs = [
+          { freq: 2093, type: 'sine', offset: 0, duration: 0.08, peak: 0.12 },
+          { freq: 2637, type: 'sine', offset: 0.045, duration: 0.08, peak: 0.11 },
+          { freq: 3136, type: 'triangle', offset: 0.09, duration: 0.09, peak: 0.1 },
+        ];
+        break;
+      case 'whoosh':
+        specs = [{ freq: 280, toFreq: 760, type: 'triangle', offset: 0, duration: 0.22, peak: 0.22 }];
+        break;
+      case 'giftPop':
+        specs = [
+          { freq: 587.33, type: 'sine', offset: 0, duration: 0.09, peak: 0.2 },
+          { freq: 880, type: 'sine', offset: 0.055, duration: 0.12, peak: 0.24 },
+        ];
+        break;
+      case 'bossBoom':
+        specs = [
+          { freq: 150, toFreq: 55, type: 'triangle', offset: 0, duration: 0.34, peak: 0.32 },
+          { freq: 95, toFreq: 44, type: 'sine', offset: 0.02, duration: 0.32, peak: 0.28 },
+        ];
+        break;
+      case 'softBonk':
+        specs = [{ freq: 240, toFreq: 150, type: 'sine', offset: 0, duration: 0.16, peak: 0.2 }];
+        break;
+      case 'starTick': {
+        const pitches = [523.25, 659.25, 783.99];
+        const freq = pitches[Math.min(pitches.length - 1, Math.max(0, Math.floor(combo)))];
+        specs = [
+          { freq, type: 'sine', offset: 0, duration: 0.22, peak: 0.26 },
+          { freq: freq * 2, type: 'triangle', offset: 0.01, duration: 0.14, peak: 0.09 },
+        ];
+        break;
+      }
+      case 'fanfare':
+        specs = [
+          { freq: 523.25, type: 'triangle', offset: 0, duration: 0.14, peak: 0.24 },
+          { freq: 659.25, type: 'triangle', offset: 0.09, duration: 0.14, peak: 0.24 },
+          { freq: 783.99, type: 'triangle', offset: 0.18, duration: 0.14, peak: 0.25 },
+          { freq: 1046.5, type: 'sine', offset: 0.28, duration: 0.4, peak: 0.28 },
+        ];
+        break;
+    }
+
+    this.scheduleGroup(context, master, specs);
+  }
+
+  /** 用温暖钟琴主旋律与轻柔大调和弦演奏圣诞歌句曲谱。 */
+  playXmasMelody(score: XmasLineScore, rate = 0.85): (() => void) | undefined {
+    const context = this.context;
+    const master = this.master;
+    if (!context || !master || !this.ready || this.silent) return undefined;
+
+    const tempoScale = Math.max(0.5, Math.min(1.5, rate / 0.85));
+    const beatSec = 60 / (score.bpm * tempoScale);
+    const specs: ToneSpec[] = [];
+    let cursor = 0;
+
+    for (const note of score.notes) {
+      const dur = Math.max(0.08, note.beats * beatSec);
+      const hz = midiToHz(note.midi);
+      specs.push({ freq: hz, type: 'sine', offset: cursor, duration: dur * 0.92, peak: 0.24 });
+      specs.push({ freq: hz * 2, type: 'triangle', offset: cursor, duration: dur * 0.55, peak: 0.05 });
+      cursor += dur;
+    }
+
+    if (score.chords.length > 0 && cursor > 0) {
+      const chordDur = cursor / score.chords.length;
+      score.chords.forEach((chord, idx) => {
+        const start = idx * chordDur;
+        for (const midi of chord) {
+          specs.push({ freq: midiToHz(midi), type: 'sine', offset: start, duration: chordDur * 0.9, peak: 0.055 });
+        }
+      });
+    }
+
+    return this.scheduleGroup(context, master, specs);
+  }
+
+  private scheduleGroup(context: AudioContext, master: GainNode, specs: ToneSpec[]): (() => void) | undefined {
+    const activeNodes: OscillatorNode[] = [];
+    const activeGains: GainNode[] = [];
+    let released = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const release = () => {
+      if (released) return;
+      released = true;
+      if (timer !== undefined) clearTimeout(timer);
+      this.voices.delete(release);
+      for (const node of activeNodes) {
+        node.onended = null;
+        safely(() => node.stop());
+        safely(() => node.disconnect());
+      }
+      for (const gain of activeGains) safely(() => gain.disconnect());
+      activeNodes.length = 0;
+      activeGains.length = 0;
+    };
+
+    try {
+      while (this.voices.size >= MAX_VOICES) this.voices.values().next().value?.();
+      this.voices.add(release);
+
+      const now = context.currentTime;
+      let maxEnd = 0;
+      let lastNode: OscillatorNode | undefined;
+
+      for (const spec of specs) {
+        const start = now + spec.offset;
+        const end = start + spec.duration;
+        maxEnd = Math.max(maxEnd, spec.offset + spec.duration);
+        const osc = context.createOscillator();
+        const env = context.createGain();
+        osc.type = spec.type;
+        osc.frequency.setValueAtTime(spec.freq, start);
+        if (spec.toFreq !== undefined) osc.frequency.exponentialRampToValueAtTime(spec.toFreq, end);
+        env.gain.setValueAtTime(0.0001, start);
+        env.gain.exponentialRampToValueAtTime(spec.peak, start + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, end);
+        osc.connect(env).connect(master);
+        osc.start(start);
+        osc.stop(end + 0.02);
+        activeNodes.push(osc);
+        activeGains.push(env);
+        lastNode = osc;
+      }
+
+      if (lastNode) lastNode.onended = release;
+      timer = setTimeout(release, (maxEnd + 0.15) * 1000);
+      return release;
+    } catch {
+      release();
+      return undefined;
+    }
   }
 
   /**

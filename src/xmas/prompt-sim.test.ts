@@ -174,4 +174,40 @@ describe('PromptSim', () => {
     expect(run(['partial', 'partial'])).toBe(1); // 1 / 2 = 0.5
     expect(run(['hit', 'hit', 'partial', 'miss', 'hit'])).toBe(2); // 3.5 / 5 = 0.7
   });
+
+  it('tracks combo, maxCombo, accuracy and emits stageChanged across Boss stages', () => {
+    const sim = new PromptSim(makeLevel({
+      kind: 'boss',
+      lives: 5,
+      missCostsLife: true,
+      missAdvances: false,
+      prompts: [
+        { target: 'Go down!', emoji: '❄️', demo: 'first', stage: 1 },
+        { target: 'Jingle bells', emoji: '🔔', demo: 'always', stage: 2 },
+        { target: 'red ball', emoji: '🔴', demo: 'never', stage: 3 },
+      ],
+    }));
+
+    const e1 = sim.judge('hit');
+    expect(e1[0]).toMatchObject({ type: 'success', combo: 1 });
+    expect(e1[1]).toEqual({ type: 'stageChanged', stage: 2 });
+
+    // Silence preserves combo
+    sim.judge('silence');
+    expect(sim.combo).toBe(1);
+
+    const e2 = sim.judge('partial');
+    expect(e2[0]).toMatchObject({ type: 'success', combo: 2 });
+    expect(e2[1]).toEqual({ type: 'stageChanged', stage: 3 });
+    expect(sim.maxCombo).toBe(2);
+
+    // Miss resets combo without erasing maxCombo
+    sim.judge('miss');
+    expect(sim.combo).toBe(0);
+    expect(sim.maxCombo).toBe(2);
+
+    const e3 = sim.judge('hit');
+    expect(types(e3)).toEqual(['success', 'won']);
+    expect(sim.accuracy).toBeCloseTo(2.5 / 4);
+  });
 });
