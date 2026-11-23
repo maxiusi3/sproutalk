@@ -1,5 +1,41 @@
 # Justalk 项目全面审计与开发交接文档（HANDOFF）
 
+## 最新接续状态（2026-10-29，以本节为准）
+
+- **最新公网部署**：开发者已确认公网可访问的 iPad 真机测试版。已发布到 https://maxiusi3.github.io/justalk-ipad-test/ ，独立产物仓库 `maxiusi3/justalk-ipad-test`，提交 `1ad9d20`；Pages 构建完成且强制 HTTPS。旧的同名 `JusTalk` Next.js 仓库未修改。当前开发仓库的原有和本轮修改仍未暂存、未提交，勿把开发仓库推到产物仓库。
+- **部署范围**：`npm run build:ipad` 只发布游戏入口、12 张清单素材及元文件，约 2 MiB；源码、原图、内部文档不推送。普通 `build` 仍保留本地双入口，但也不再复制原图。旧 `spike/` 会保存测试者和识别文字，尚无家长同意入口，本次不公开。页面新增公网测试提示与托管日志说明，没有新增数据收集。
+- **部署验收**：类型、186 项单元测试（另有 3 TODO）、9 项 CLI、1 项发布包回归、32 项浏览器测试及构建通过。线上首次 12 张图仅 2 张在浏览器开局时成功响应；只加请求诊断后第二次完整冒烟通过，12 张图均在约 0.7–1.7 秒完成，无页面异常；未修改游戏超时或放宽断言。首次波动根因不能唯一确定，大陆直连与真实 iPad 仍待验收。网址、更新方式、命令与证据见 `DEPLOYMENT.md`、`.scratch/ipad-deployment/verification.md`。
+- **最新安排**：开发者明确词稿先跳过、事后人工处理。无需继续生成或等待 Agent 词稿；不依赖词稿的技术准备已完成。人工入口 `.scratch/songs/manual-song-pack.json`，字段说明 `.scratch/songs/manual-handoff.md`，只读检查 `npm run content:check`（Node.js 22.18+）；空模板检查失败是预期行为。
+- **本轮内容技术准备**：`src/content/manual-song-pack.ts` 校验六份内容；`src/content/expansion.ts` 返回六种防御塔、九种僵尸及扩充后的五个关卡，不修改输入。纯模拟验证 6/8/10 秒跟读间隔下五个关卡全命中胜利、六种克制均实际使用及沉默不可胜利。测试输入未进入生产包，扩充模块尚未由游戏导入。
+- **本轮最终检查**：类型检查通过；单元测试 **18 个文件、186 通过、3 TODO**；CLI 测试 **9 通过**；双入口构建通过；浏览器全量复跑 **32 通过**；`git diff --check` 通过。首轮浏览器 30 通过、2 失败，期间有 962 秒休眠；专项与全量复跑未复现，首次模块加载失败根因未确定。详细记录见 `.scratch/content-expansion/verification.md`。Phaser 大包警告、iPad 真实语音及麦克风状态仍待验收。
+- **此前几何绘制**：小船、绵羊、石桥防御塔和水手、飞蛾、石像特殊僵尸的几何轮廓已通过浏览器展板验收，血条不遮住装饰；本轮已补独立数据配置，但尚未在游戏启用，不代表正式美术完成。见 `.scratch/production-assets/geometry-expansion.md`。
+- **此前语音修复**：`recognizeOnce` 正常结束、离场与超时都会清空事件回调和定时器；已排队的迟到事件不再通知旧画面或修改返回值。`stop()` / `abort()` 抛异常不再阻止本次等待结束。未改判定、未新增存储或上传，见 `.scratch/speech-lifecycle/verification.md`。
+- **实际内容接入待人工词稿**：`catalog.ts`、`types.ts`、`levels.ts` 未改变，运行时仍为原有三首草稿，三个正式扩充验收仍为 TODO。词稿字段、校验器与扩充配置已独立实现；人工填写并确认使用依据后，再接入并验收真实歌句排版、语音、节奏和五个关卡流程。
+- **此前素材修复**：素材悬挂请求测试发现 Phaser 图片文件的默认 `timeout: 0` 会覆盖全局 4 秒设置，旧配置没有实际限制等待。`src/game/art.ts` 已逐张显式传递超时；测试确认每个地址最多请求两次，超时后防御塔与僵尸可正常使用几何回退。
+- 此前已核对旧版书目并修正 `docs/compliance.md` 第六节的绝对公版结论，不含词稿的研究保留在 `.scratch/songs/source-review.md`；不是当前内容交付。素材验收见 `.scratch/production-assets/verification-2026-10-28.md`。
+- 基线已存在：`60f2f4c chore: baseline from handoff`。本轮在 `codex/resume-v1` 分支继续；后续修改未提交。
+- Phaser 3.90.0 已安装；`src/game/scenes/level.ts`、`src/game/main.ts`、根 `index.html` 及多页面构建已补齐。
+- `src/game/boot.ts` 在加载游戏前处理家长同意与微信引导；`src/privacy/consent.ts` 负责版本化同意。
+- 可用 `npm run dev`，在家长入口选择不开麦试玩；键盘 1–4 和底部触屏按钮都走同一个输入接口。
+- 五个关卡已通过桌面浏览器假输入的三星结算、重进、纠正、失败与退出测试。真实语音、节奏、iPad 性能未验收。
+- 修复朗读中止后的等待残留、能量图形更新、本机进度校验；2 星阈值由 0.5 提高为 0.6。
+- 录屏接续已落地：`src/recording/` 提供有界采集与片段生命周期；`src/game/recording-ui.ts` 接入家长确认、预览、分享和下载。默认显示系统录屏引导；开发地址 `?input=keys&record=local` 可测试画面与游戏音效的实验入口，不开启麦克风。
+- 实验录屏每次需家长单独同意；语音跟读下另行勾选才采集麦克风。片段上限为 10 秒 / 16 MiB，只在当前关卡及结算页内存中保留，不上传、不自动保存；取消、超时、后台和离场会释放采集轨道。隐私同意版本已升为 2。
+- 本机统计已接入：`?input=keys&metrics=local` 在家长须知底部提供单独同意，结算可验证后查看、导出 JSON 或撤回。`src/metrics/local-metrics.ts` 只保留六类有界计数，`src/game/metrics.ts` / `metrics-ui.ts` 负责观察点与页面生命周期；没有远程接口。假输入/全部解锁明确标为测试数据，不推断独立玩家数、实际保存或发布；离开页面（含返回缓存）清空同意与计数。
+- 游戏音效已接入：`src/audio/game-audio.ts` 独立合成六种短音效，标题点击解锁，语音示范/监听期间静音，暂停/退出停止声源。录屏输出可将游戏音效与另行授权的麦克风合为一条音轨；零音量恒定信号仅在录制期间维持静音帧，避免音频时间缺口。Phaser 自带音频关闭，避免重复音频上下文。
+- 浏览器测试改用独立的 `https://localhost:5174`，不复用已有 5173 开发服务，避免热更新时间戳与测试直接导入导致双游戏实例。
+- 正式美术已接入现有单位：用户提供的六张原图归档在 `public/art/source/`，本地 Pillow 派生伙伴、水晶、三座防御塔、六种僵尸的透明 PNG 和三路背景 WebP。素材清单在 `src/art/manifest.ts`，关卡加载失败会保留几何图形回退；单张超时 4 秒、一次重试。来源、尺寸、校验值和派生方式见 `.scratch/production-assets/runtime-assets.md`。内置透明抠图仍返回 HTTP 404，本次没有产生新的 AI 图片。
+- 2026-10-28 已人工复核关卡、纠正和中局截图：三路背景与横道对齐，水晶左缘约 27 像素，伙伴不遮挡歌句，防御塔与僵尸缩放可辨，受损血条按比例缩短。此次只记录验收，未改布局或代码。
+- 美术接入完成时的全量检查：类型检查通过；单元测试 **15 个文件、148 通过、3 TODO**；双入口构建通过（Phaser 包体积警告仍在）；浏览器测试 **26 通过**；`git diff --check` 通过。新增 4 项浏览器测试覆盖全部素材加载、单类失败、全部失败和重进复用。音效、混音与约 9.98 秒真实音轨证据见 `.scratch/game-audio/verification.md`；此前统计、录屏与关卡验证分别见 `.scratch/anonymous-metrics/verification.md`、`.scratch/recording-share/verification.md`、`.scratch/playable-level/verification.md`。
+- **六首儿歌任务未完成**：旧的限制记录保留在 `.scratch/songs/notes.md`；最新分工以人工处理词稿为准。技术准备的通过结果不能关闭三个正式内容 TODO，详见 `.scratch/songs/plan.md`。
+- **录屏仅实验验证通过**：桌面 Chrome 已验证真实 Canvas 编码回放、游戏音效录入、合成信号代替麦克风的混音、下载触发和模拟分享取消。TTS 不能直接混入片段；真实麦克风、iPad Safari 边识别边录屏、正式演唱/伴奏与原生分享仍未验收。完整功能状态见 `.scratch/recording-share/issue.md`。
+- **第一版仍未完成**：现有单位已有本地裁切素材，但正式演唱/伴奏、新增三种防御塔与对应特殊僵尸的实际游戏接入、匿名排行榜、远程统计尚未完成；素材商用条款、iPad 显示与完整录屏待验收。已拆分到 `.scratch/sing-zombies-v1/issue.md` 对应的独立 issue，不再让词稿阻塞独立验收工作。
+- 运行、测试和边界见 `README.md`。公开发布前还需要词稿/素材权利、运营主体与隐私联系方式、真机验证、托管及名称决策。
+
+后文是接续前的历史审计快照，不应继续把“未初始化 Git / 未安装 Phaser / 缺少关卡场景”当作当前状态。
+
+---
+
 > **审计与交接日期**：2026-10-25
 > **目标读者**：接手本项目的 AI Coding Agent（Claude Code / Codex / Antigravity 等）及项目开发者。
 > **一句话现状**：产品设计、架构决策、技术验证页（`spike/`）、纯逻辑核心层（`judge`、`level`、`content`、`speech`、`audio` 共 **74 条单元测试 100% 通过**）均已完成且代码质量极高；前任 Agent 在开发 `.scratch/playable-level/`（用键盘和语音可玩的 Phaser 关卡）时，因**第三方 API 路由配额与连接故障（402/429/ECONNREFUSED）**中断在**画面层（`src/game/`）写到一半、且 `phaser` 尚未装入 `package.json`** 的精确时刻。
@@ -92,7 +128,7 @@
 
 接手本项目的 Agent 请按以下顺序无缝继续开发：
 
-### 第一步：初始化 Git 并安装 Phaser（5 分钟内）
+### 第一步：初始化 Git 并安装 Phaser
 1. 在项目根目录初始化 Git 仓库并提交当前基线：
    ```bash
    git init && git add -A && git commit -m "chore: baseline before resuming playable-level"

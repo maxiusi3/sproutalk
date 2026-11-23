@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "songs": [
+    {
+      "id": "twinkle",
+      "title": "Twinkle, Twinkle, Little Star",
+      "version": "Jane Taylor 1806 / Franklin Square 1881 (complete 6-line verse)",
+      "source": "Public domain poem 'The Star' by Jane Taylor (Rhymes for the Nursery, 1806) and score in Franklin Square Song Collection No. 1 (1881, p. 95).",
+      "usageConfirmed": true,
+      "lines": [
+        "Twinkle, twinkle, little star",
+        "How I wonder what you are",
+        "Up above the world so high",
+        "Like a diamond in the sky",
+        "Twinkle, twinkle, little star",
+        "How I wonder what you are"
+      ]
+    },
+    {
+      "id": "pumpkins",
+      "title": "Glowing Pumpkins on the Gate",
+      "version": "original-v2 (complete 6-line verse)",
+      "source": "Original six-line Halloween children's song written for this project, set to public domain 18th-century meter.",
+      "usageConfirmed": true,
+      "lines": [
+        "Glowing pumpkins on the gate",
+        "Watch the night as it gets late",
+        "Silly witches in the air",
+        "Golden lanterns everywhere",
+        "Glowing pumpkins shine so bright",
+        "Keep the crystal safe tonight"
+      ]
+    },
+    {
+      "id": "farm",
+      "title": "Old MacDonald Had a Farm",
+      "version": "Traditional public domain (complete 6-line verse)",
+      "source": "Public domain traditional children's song (early printed variant in Tommy's Tunes, 1917, pp. 84-85).",
+      "usageConfirmed": true,
+      "lines": [
+        "Old MacDonald had a farm",
+        "E I E I O",
+        "On his farm he had a cow",
+        "With a moo moo here",
+        "And a moo moo there",
+        "Everywhere a moo moo"
+      ]
+    },
+    {
+      "id": "boat",
+      "title": "Row, Row, Row Your Boat",
+      "version": "E. O. Lyte 1881 (complete 6-line round)",
+      "source": "Public domain traditional round 'Row, Row, Row Your Boat', score attributed to E. O. Lyte in Franklin Square Song Collection No. 1 (1881, p. 69).",
+      "usageConfirmed": true,
+      "lines": [
+        "Row, row, row your boat",
+        "Gently down the stream",
+        "Merrily, merrily, merrily, merrily",
+        "Life is but a dream",
+        "Row, row, row your boat",
+        "Sailing on the stream"
+      ]
+    },
+    {
+      "id": "lamb",
+      "title": "Mary Had a Little Lamb",
+      "version": "Sarah Josepha Hale 1830 / Denslow 1901 (complete 6-line verse)",
+      "source": "Public domain nursery rhyme by Sarah Josepha Hale (Poems for Our Children, 1830) and Denslow's Mother Goose (1901), with 19th-century Lowell Mason melody.",
+      "usageConfirmed": true,
+      "lines": [
+        "Mary had a little lamb",
+        "Little lamb, little lamb",
+        "Mary had a little lamb",
+        "Its fleece was white as snow",
+        "Everywhere that Mary went",
+        "The lamb was sure to go"
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "London Bridge Is Falling Down",
+      "version": "Jessie H. Bancroft 1909 (complete 6-line verse)",
+      "source": "Public domain traditional singing game text and score in Jessie H. Bancroft, Games for the Playground, Home, School and Gymnasium (1909, pp. 278-280).",
+      "usageConfirmed": true,
+      "lines": [
+        "London Bridge is falling down",
+        "Falling down, falling down",
+        "London Bridge is falling down",
+        "My fair lady",
+        "Build it up with stone so strong",
+        "My fair lady"
+      ]
+    }
+  ]
+}

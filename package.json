@@ -3,15 +3,26 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite --open /?input=keys",
     "spike": "vite --open /spike/",
     "build": "tsc && vite build",
+    "build:ipad": "tsc && vite build --mode ipad-test",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:ipad-build": "node --test scripts/ipad-build.test.mjs",
+    "test:ipad-site": "node scripts/check-ipad-site.mjs",
+    "content:check": "node scripts/check-song-pack.mjs",
+    "test:content-cli": "node --test scripts/check-song-pack.test.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.1",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
   }
 }

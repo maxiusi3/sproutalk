@@ -5,10 +5,17 @@ import { recognizeOnce } from './browser-recognition';
 import type { Heard, SpeechInput } from './speech-input';
 
 export class BrowserSpeechInput implements SpeechInput {
-  constructor(private readonly options: Partial<JudgeOptions> = {}) {}
+  constructor(
+    private readonly options: Partial<JudgeOptions> = {},
+    private readonly onInterim?: (heard: Heard) => void,
+  ) {}
 
   async listen(target: string, signal?: AbortSignal): Promise<Heard> {
-    const recognition = await recognizeOnce({ signal });
+    const recognition = await recognizeOnce({
+      signal,
+      onInterim: (text) => this.onInterim?.(judge(target, [text], this.options)),
+      shouldStop: (text) => judge(target, [text], this.options).verdict === 'hit',
+    });
     const judgement = judge(
       target,
       recognition.alternatives.map((a) => a.transcript),

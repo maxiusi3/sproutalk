@@ -1,0 +1,38 @@
+:root { color-scheme: dark; --night: #1e1633; --panel: #302442; --sun: #ffd84a; --ink: #f5efff; }
+body.entry-open { overflow: auto; height: auto; min-height: 100%; background: radial-gradient(ellipse at top right, #453165, var(--night) 70%); }
+.entry-open #game { display: none; }
+#entry { color: var(--ink); font-family: "PingFang SC", "Helvetica Neue", sans-serif; line-height: 1.7; padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
+#entry[hidden] { display: none; }
+.family-panel { max-width: 720px; margin: 0 auto; }
+.family-panel h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.25; margin: 12px 0 24px; }
+.eyebrow { color: var(--sun); font-weight: 600; margin: 0; }
+.intro { font-size: 20px; }
+.family-panel li { margin-bottom: 12px; }
+.family-panel ul, .family-panel ol { padding-left: 24px; }
+.notice { border-left: 4px solid var(--sun); padding: 12px 16px; background: var(--panel); }
+.family-panel form { margin-top: 24px; }
+.family-panel label { display: block; }
+.family-panel input[type=text], .family-panel input[readonly] { box-sizing: border-box; width: 100%; margin: 8px 0; padding: 12px; border: 2px solid #9784ad; background: var(--panel); border-radius: 8px; font-size: 20px; color: white; }
+.ack { display: flex !important; align-items: center; gap: 12px; margin: 20px 0; }
+.ack input { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--sun); }
+.family-panel button { cursor: pointer; min-height: 48px; border: 0; border-radius: 10px; width: 100%; background: var(--sun); color: var(--night); font: inherit; font-weight: 700; padding: 12px 16px; margin: 8px 0; }
+.family-panel button.secondary { background: #67538a; color: white; }
+.family-panel button.text-button { background: transparent; color: #ddd0f3; text-decoration: underline; }
+.family-panel button:disabled { opacity: .5; cursor: not-allowed; }
+.family-panel :focus-visible { outline: 3px solid #9decf5; outline-offset: 3px; }
+.small { font-size: 15px; color: #c6b6dc; }
+[role=status] { min-height: 28px; color: var(--sun); }
+#parent-settings { position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); border: 1px solid #85729a; border-radius: 6px; background: var(--night); color: #ddd0f3; min-height: 32px; padding: 4px 12px; cursor: pointer; z-index: 10; }
+#recording-control { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(4px, env(safe-area-inset-bottom)); border: 1px solid #85729a; border-radius: 6px; background: var(--night); color: var(--sun); min-height: 32px; padding: 4px 12px; cursor: pointer; z-index: 10; }
+.recording-dialog { box-sizing: border-box; width: min(720px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; border: 2px solid #85729a; border-radius: 16px; padding: 24px; background: var(--night); color: var(--ink); font-family: "PingFang SC", "Helvetica Neue", sans-serif; line-height: 1.7; }
+.recording-dialog::backdrop { background: #100b1dcc; }
+.recording-dialog h2 { margin: 0 0 12px; color: var(--sun); font-size: 28px; }
+.recording-dialog h3 { margin-top: 24px; }
+.recording-dialog video { display: block; width: 100%; max-height: 38dvh; background: black; border-radius: 8px; }
+.recording-actions { display: flex; gap: 12px; }
+@media (max-width: 480px) { .recording-dialog { padding: 18px; } .recording-actions { flex-direction: column; gap: 0; } }
+.metrics-consent { border-top: 2px solid #85729a; margin-top: 32px; padding-top: 12px; }
+#metrics-control { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(4px, env(safe-area-inset-bottom)); border: 1px solid #85729a; border-radius: 6px; background: var(--night); color: var(--sun); min-height: 32px; padding: 4px 12px; cursor: pointer; z-index: 10; }
+.metrics-counts { display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; }
+.metrics-counts dd { margin: 0; color: var(--sun); font-weight: 700; }
+#sound-control { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(4px, env(safe-area-inset-bottom)); border: 1px solid #85729a; border-radius: 6px; background: var(--night); color: var(--sun); min-height: 32px; padding: 4px 12px; cursor: pointer; z-index: 10; }

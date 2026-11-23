@@ -32,6 +32,8 @@ export interface RecognizeOptions {
   /** 到时间就调用 stop() 收尾，再过 3 秒仍没结束就强制放弃。 */
   timeoutMs?: number;
   onInterim?: (text: string) => void;
+  /** 当中间或阶段识别已满足命中条件时，允许提前优雅收尾，不必干等超时。 */
+  shouldStop?: (text: string) => boolean;
   /** 中止时立刻停止识别，以已听到的内容结束。 */
   signal?: AbortSignal;
 }
@@ -44,7 +46,7 @@ export function speechRecognitionSupport(): 'standard' | 'webkit' | 'none' {
 }
 
 export function recognizeOnce(options: RecognizeOptions = {}): Promise<Recognition> {
-  const { lang = 'en-US', maxAlternatives = 3, timeoutMs = 8000, onInterim, signal } = options;
+  const { lang = 'en-US', maxAlternatives = 3, timeoutMs = 8000, onInterim, shouldStop, signal } = options;
   const timeline: Timeline = {};
   const Ctor = recognitionConstructor();
   if (!Ctor) return Promise.resolve({ alternatives: [], fromInterim: false, error: 'unsupported', timeline });
@@ -57,6 +59,7 @@ export function recognizeOnce(options: RecognizeOptions = {}): Promise<Recogniti
     let interim = '';
     let error: string | undefined;
     let stopTimer: ReturnType<typeof setTimeout> | undefined;
+    let earlyStopTimer: ReturnType<typeof setTimeout> | undefined;
     let giveUpTimer: ReturnType<typeof setTimeout> | undefined;
     let settled = false;
 
@@ -64,8 +67,11 @@ export function recognizeOnce(options: RecognizeOptions = {}): Promise<Recogniti
       if (settled) return;
       settled = true;
       clearTimeout(stopTimer);
+      clearTimeout(earlyStopTimer);
       clearTimeout(giveUpTimer);
       signal?.removeEventListener('abort', onAbort);
+      rec.onaudiostart = rec.onspeechstart = rec.onspeechend = null;
+      rec.onresult = rec.onerror = rec.onend = null;
       timeline.end = since();
       const alternatives = combine(finals.filter((f) => f.length > 0));
       const fromInterim = alternatives.length === 0 && interim.trim() !== '';
@@ -82,10 +88,11 @@ export function recognizeOnce(options: RecognizeOptions = {}): Promise<Recogniti
     rec.continuous = false;
     rec.interimResults = true;
     rec.maxAlternatives = maxAlternatives;
-    rec.onaudiostart = () => (timeline.audioStart ??= since());
-    rec.onspeechstart = () => (timeline.speechStart ??= since());
-    rec.onspeechend = () => (timeline.speechEnd ??= since());
+    rec.onaudiostart = () => { if (!settled) timeline.audioStart ??= since(); };
+    rec.onspeechstart = () => { if (!settled) timeline.speechStart ??= since(); };
+    rec.onspeechend = () => { if (!settled) timeline.speechEnd ??= since(); };
     rec.onresult = (event) => {
+      if (settled) return;
       const t = since();
       timeline.firstResult ??= t;
       timeline.lastResult = t;
@@ -102,23 +109,34 @@ export function recognizeOnce(options: RecognizeOptions = {}): Promise<Recogniti
       }
       interim = texts.join(' ');
       onInterim?.(interim);
+      if (!earlyStopTimer && shouldStop?.(interim)) {
+        earlyStopTimer = setTimeout(() => {
+          if (!settled) {
+            try { rec.stop(); }
+            catch (e) { abortRecognition(`stop-threw: ${String(e)}`); }
+          }
+        }, 350);
+      }
     };
     rec.onerror = (event) => {
+      if (settled) return;
       error ??= event.message ? `${event.error}: ${event.message}` : event.error;
     };
     rec.onend = finish;
 
-    stopTimer = setTimeout(() => rec.stop(), timeoutMs);
-    giveUpTimer = setTimeout(() => {
-      error ??= 'no-end-event';
-      rec.abort();
+    const abortRecognition = (reason: string) => {
+      if (settled) return;
+      error ??= reason;
+      // 先结束本次等待并拆掉回调，避免原生 abort 的异常或迟到事件继续影响画面。
       finish();
-    }, timeoutMs + 3000);
-    const onAbort = () => {
-      error ??= 'aborted';
-      rec.abort();
-      finish();
+      try { rec.abort(); } catch { /* 浏览器未能中止，调用方仍收到本次故障并停止跟读。 */ }
     };
+    const onAbort = () => abortRecognition('aborted');
+    stopTimer = setTimeout(() => {
+      try { rec.stop(); }
+      catch (e) { abortRecognition(`stop-threw: ${String(e)}`); }
+    }, timeoutMs);
+    giveUpTimer = setTimeout(() => abortRecognition('no-end-event'), timeoutMs + 3000);
     signal?.addEventListener('abort', onAbort, { once: true });
 
     try {

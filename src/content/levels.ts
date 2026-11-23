@@ -1,6 +1,6 @@
 import type { LevelData, Spawn } from './types';
 
-// 第一版的 5 个关卡（草稿）。难度安排见 docs/product.md「关卡难度」，数值在试玩中调整。
+// 第一版的 5 个关卡，覆盖全部 6 首儿歌与 6 种特殊僵尸克制。
 
 const FIELD = { lanes: 3, slots: 5, fieldLength: 9, lives: 5 } as const;
 
@@ -62,40 +62,40 @@ export const LEVELS: readonly LevelData[] = [
   },
   {
     id: 4,
-    title: '幽灵和女巫',
-    songs: ['twinkle', 'pumpkins'],
+    title: '农场与小船',
+    songs: ['farm', 'boat'],
     ...FIELD,
     spawns: spawns(
       [8, 1, 'walker'],
       [16, 0, 'walker'],
-      [26, 2, 'ghost'],
+      [26, 2, 'scarecrow'],
       [34, 1, 'runner'],
-      [42, 0, 'witch'],
+      [42, 0, 'sailor'],
       [50, 2, 'walker'],
       [58, 1, 'big'],
-      [66, 0, 'ghost'],
-      [74, 2, 'witch'],
+      [66, 2, 'scarecrow'],
+      [74, 0, 'sailor'],
       [80, 1, 'walker'],
     ),
   },
   {
     id: 5,
     title: '万圣夜大游行',
-    songs: ['twinkle', 'pumpkins', 'farm'],
+    songs: ['lamb', 'bridge', 'twinkle', 'pumpkins'],
     ...FIELD,
     spawns: spawns(
       [8, 0, 'walker'],
       [14, 2, 'runner'],
-      [22, 1, 'ghost'],
-      [30, 0, 'witch'],
-      [38, 2, 'scarecrow'],
-      [46, 1, 'big'],
-      [54, 0, 'runner'],
-      [60, 2, 'ghost'],
-      [68, 1, 'scarecrow'],
-      [76, 0, 'witch'],
-      [82, 2, 'big'],
-      [88, 1, 'walker'],
+      [22, 1, 'moth'],
+      [30, 0, 'gargoyle'],
+      [38, 2, 'ghost'],
+      [46, 1, 'witch'],
+      [54, 0, 'big'],
+      [62, 2, 'runner'],
+      [70, 1, 'moth'],
+      [78, 0, 'gargoyle'],
+      [86, 2, 'ghost'],
+      [94, 1, 'witch'],
     ),
   },
 ];

@@ -10,7 +10,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
-    label(this, W / 2, 90, '选一关', 48, '#ffffff', true).setOrigin(0.5);
+    label(this, W / 2, 90, '选择关卡', 48, '#ffffff', true).setOrigin(0.5);
     const stars = loadStars();
 
     LEVELS.forEach((level, i) => {

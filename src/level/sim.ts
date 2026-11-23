@@ -24,7 +24,7 @@ export const DEFAULT_RULES: Rules = {
   partialEnergy: 70,
   missesBeforeCorrection: 3,
   correctionAttempts: 3,
-  starThresholds: [0.5, 0.8],
+  starThresholds: [0.6, 0.8],
 };
 
 export type Phase = 'playing' | 'correcting' | 'won' | 'lost';
@@ -36,6 +36,20 @@ export interface Zombie {
   /** 离水晶的距离（格）。 */
   x: number;
   hp: number;
+  /** 稻草人护盾值。 */
+  shield?: number;
+  /** 飞蛾是否已触发过受击振翅闪避。 */
+  dodged?: boolean;
+  /** 石像是否已进入半血石化坚甲状态。 */
+  stoneForm?: boolean;
+  /** 快跑僵尸是否处于冲刺阶段。 */
+  sprinting?: boolean;
+  /** 小幽灵是否处于半透明闪烁相位。 */
+  phasing?: boolean;
+  /** 水手僵尸是否正处于乘浪突进波峰。 */
+  surging?: boolean;
+  /** 是否受到同行小女巫的魔咒加速光环影响。 */
+  buffed?: boolean;
 }
 
 export interface Tower {
@@ -194,14 +208,51 @@ export class LevelSim {
   private step(h: number, events: SimEvent[]): void {
     this.time += h;
 
-    for (const z of this.zombies) z.x -= z.kind.speed * h;
+    for (const z of this.zombies) {
+      let speed = z.kind.speed;
+      z.sprinting = false;
+      z.phasing = false;
+      z.surging = false;
+      z.buffed = false;
+
+      if (z.kind.ability === 'sprint' && z.x > this.level.fieldLength * 0.55) {
+        speed *= 1.22;
+        z.sprinting = true;
+      } else if (z.kind.ability === 'phase') {
+        z.phasing = Math.sin(this.time * 2.8 + z.id) > 0.25;
+      } else if (z.kind.ability === 'wave_surge') {
+        const wave = Math.sin(this.time * 2.4 + z.id);
+        z.surging = wave > 0.3;
+        speed *= z.surging ? 1.18 : 0.92;
+      }
+
+      // 同行小女巫的魔咒加速光环
+      if (z.kind.ability !== 'haste_aura') {
+        const hasWitchAura = this.zombies.some(
+          (other) => other !== z && other.lane === z.lane && other.kind.ability === 'haste_aura' && Math.abs(other.x - z.x) <= 2.2,
+        );
+        if (hasWitchAura) {
+          speed *= 1.12;
+          z.buffed = true;
+        }
+      }
+
+      z.x -= speed * h;
+    }
 
     // 按准确的出场时间算位置，这样结果不受帧率和步长切分影响。
     while (this.nextSpawn < this.spawns.length && this.spawns[this.nextSpawn].at <= this.time) {
       const spawn = this.spawns[this.nextSpawn++];
       const kind = this.catalog.zombies[spawn.zombie];
       const x = this.level.fieldLength - kind.speed * (this.time - spawn.at);
-      const zombie: Zombie = { id: this.nextId++, kind, lane: spawn.lane, x, hp: kind.hp };
+      const zombie: Zombie = {
+        id: this.nextId++,
+        kind,
+        lane: spawn.lane,
+        x,
+        hp: kind.hp,
+        ...(kind.ability === 'straw_shield' ? { shield: 1 } : {}),
+      };
       this.zombies.push(zombie);
       events.push({ type: 'zombieSpawned', zombie });
     }
@@ -221,7 +272,29 @@ export class LevelSim {
       if (t.cooldown > 0) continue;
       const target = this.target(t);
       if (!target) continue;
-      target.hp -= t.kind.damage;
+
+      let damage = t.kind.damage;
+      if (target.kind.ability === 'heavy' && damage > 1) {
+        damage = Math.max(1, damage - 0.5);
+      } else if (target.kind.ability === 'stone_skin' && target.stoneForm && damage > 1) {
+        damage = Math.max(1, damage - 0.5);
+      }
+
+      if (target.shield && target.shield > 0) {
+        const absorbed = Math.min(target.shield, damage);
+        target.shield -= absorbed;
+        damage -= absorbed;
+      }
+      target.hp -= damage;
+
+      if (target.kind.ability === 'flutter' && !target.dodged && target.hp > 0) {
+        target.dodged = true;
+        target.x = Math.min(this.level.fieldLength, target.x + 0.35);
+      }
+      if (target.kind.ability === 'stone_skin' && target.hp > 0 && target.hp <= target.kind.hp / 2) {
+        target.stoneForm = true;
+      }
+
       t.cooldown = t.kind.interval;
       events.push({ type: 'shot', tower: t, zombie: target });
       if (target.hp <= 0) {

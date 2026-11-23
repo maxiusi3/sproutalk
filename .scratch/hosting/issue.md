@@ -4,6 +4,16 @@ labels: [needs-info]
 
 # 网页托管与备案
 
+## 2026-10-29 测试托管决定
+
+开发者已确认公网可访问的 iPad 真机测试版，使用 GitHub Pages：
+https://maxiusi3.github.io/justalk-ipad-test/ 。只发布游戏构建产物，独立公开仓库
+`maxiusi3/justalk-ipad-test`；不覆盖旧 `JusTalk` 仓库，技术验证页仍留本地。
+部署、验证和更新说明见 `DEPLOYMENT.md` 与 `.scratch/ipad-deployment/`。
+测试站无需本机持续开机；大陆可达性和 iPad 语音需真机验证。
+
+以下正式托管、备案及后端选型仍为待定，当前标签不表示测试站尚无托管方向。
+
 麦克风只在 HTTPS 页面上可用，用户在中国大陆，链接通过微信传播，所以网页放在哪里会直接影响能不能打开、打开快不快。排行榜和埋点需要的小后端也跟着托管一起定。
 
 ## 选项

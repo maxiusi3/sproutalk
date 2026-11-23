@@ -9,6 +9,16 @@ export interface TowerKind {
   interval: number;
 }
 
+export type ZombieAbility =
+  | 'sprint'
+  | 'heavy'
+  | 'phase'
+  | 'haste_aura'
+  | 'straw_shield'
+  | 'wave_surge'
+  | 'flutter'
+  | 'stone_skin';
+
 export interface ZombieKind {
   id: string;
   name: string;
@@ -17,6 +27,10 @@ export interface ZombieKind {
   speed: number;
   /** 特殊僵尸：只有这种防御塔能打到它。 */
   weakTo?: string;
+  /** 怪物专属能力标识。 */
+  ability?: ZombieAbility;
+  /** 战场特性短标签（用于向玩家展示能力差异）。 */
+  trait?: string;
 }
 
 export interface Song {

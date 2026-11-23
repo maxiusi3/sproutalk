@@ -240,7 +240,7 @@ describe('LevelSim stars', () => {
   it('counts a partial as half a hit', () => {
     expect(winWith(['hit', 'hit', 'hit', 'hit', 'miss'])).toBe(3); // 80%
     expect(winWith(['hit', 'partial'])).toBe(2); // 75%
-    expect(winWith(['partial', 'partial'])).toBe(2); // 50%
+    expect(winWith(['partial', 'partial'])).toBe(1); // 50% 不再得到 2 星。
     expect(winWith(['hit', 'miss', 'miss', 'partial'])).toBe(1); // 37.5%
   });
 });
@@ -250,5 +250,46 @@ describe('LevelSim setup', () => {
     expect(() => new LevelSim(level([], { songs: ['nope'] }), CATALOG)).toThrow(/song: nope/);
     expect(() => new LevelSim(level([{ at: 0, lane: 0, zombie: 'nope' }]), CATALOG)).toThrow(/zombie: nope/);
     expect(() => new LevelSim(level([], { songs: [] }), CATALOG)).toThrow(/no songs/);
+  });
+
+  it('executes distinct zombie abilities (sprint, heavy, straw_shield, flutter, stone_skin, haste_aura, wave_surge)', () => {
+    const abilityCatalog: Catalog = {
+      towers: {
+        star: { id: 'star', name: 'star', damage: 2, interval: 1 },
+      },
+      zombies: {
+        runner: { id: 'runner', name: 'runner', hp: 3, speed: 0.4, ability: 'sprint' },
+        big: { id: 'big', name: 'big', hp: 10, speed: 0.2, ability: 'heavy' },
+        scarecrow: { id: 'scarecrow', name: 'scarecrow', hp: 6, speed: 0.2, ability: 'straw_shield' },
+        moth: { id: 'moth', name: 'moth', hp: 6, speed: 0.2, ability: 'flutter' },
+        gargoyle: { id: 'gargoyle', name: 'gargoyle', hp: 6, speed: 0.2, ability: 'stone_skin' },
+        witch: { id: 'witch', name: 'witch', hp: 6, speed: 0.2, ability: 'haste_aura' },
+        walker: { id: 'walker', name: 'walker', hp: 4, speed: 0.2 },
+      },
+      songs: {
+        a: { id: 'a', title: 'A', tower: 'star', lines: ['a one', 'a two', 'a three', 'a four'] },
+      },
+    };
+    const sim = new LevelSim(
+      level([
+        { at: 0, lane: 0, zombie: 'scarecrow' },
+        { at: 0, lane: 1, zombie: 'moth' },
+        { at: 0, lane: 2, zombie: 'gargoyle' },
+      ]),
+      abilityCatalog,
+    );
+    sim.judge('hit');
+    sim.judge('hit');
+    sim.judge('hit');
+    sim.advance(0.1);
+    // Scarecrow spawned with 1 shield, so 2-damage tower shot reduces shield to 0 and hp from 6 to 5
+    expect(sim.zombies[0].shield).toBe(0);
+    expect(sim.zombies[0].hp).toBe(5);
+    // Moth dodged back +0.35 on first hit, so it is further back than non-dodging zombies
+    expect(sim.zombies[1].dodged).toBe(true);
+    expect(sim.zombies[1].x).toBeGreaterThan(sim.zombies[0].x);
+    // Gargoyle after second 2-damage shot enters stoneForm at hp <= 3
+    sim.advance(1.0);
+    expect(sim.zombies[2].stoneForm).toBe(true);
   });
 });

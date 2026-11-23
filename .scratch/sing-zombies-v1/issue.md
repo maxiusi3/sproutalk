@@ -1,5 +1,5 @@
 ---
-labels: [needs-triage]
+labels: [ready-for-agent]
 ---
 
 # 第一版：唱儿歌打僵尸（H5）
@@ -16,3 +16,32 @@ labels: [needs-triage]
 4. 补齐 5 个关卡和 6 首儿歌的内容。
 5. 美术和音频。
 6. 录屏分享、排行榜、埋点、家长同意页、微信引导页。
+
+## 接续拆分（更新于 2026-10-29）
+
+按依赖推进，不设工期；不把接口设计当成已实现的服务。
+
+| 模块 | 当前实现 | 后续 issue / 依赖 |
+|---|---|---|
+| 判定、关卡模拟、键盘与浏览器输入 | 已实现；星级阈值调整为 0.6 / 0.8；语音中止异常与迟到事件清理已修复 | `../playable-level/issue.md`、`../speech-lifecycle/issue.md`，仍待真实语音与节奏验收 |
+| 四个游戏场景和 H5 入口 | 已接通，退出清理和五关流程通过桌面验证 | `../playable-level/issue.md` |
+| 六首儿歌 | 词稿由开发者事后人工处理，运行时仍为原有三首草稿；三个正式验收仍为 TODO | `../songs/issue.md`、`../songs/manual-handoff.md`，人工填写后接入 |
+| 六首内容的技术准备 | 校验器、只读命令、六种防御塔、九种僵尸和第 4、5 个关卡扩充配置已完成；纯模拟验收通过，未在游戏启用 | `../content-expansion/issue.md`、`../content-expansion/verification.md` |
+| 家长同意、免开麦试玩、微信引导 | 已实现，通过桌面浏览器验证 | `../family-entry/issue.md` |
+| 正式美术与演唱、伴奏 | 伙伴、水晶、背景、现有三座防御塔和六种僵尸已有图片和几何回退；扩充单位的几何绘制与独立配置已就绪，但未在游戏启用；演唱、伴奏未完成 | `../production-assets/issue.md`、`../production-assets/geometry-expansion.md`；新增正式素材与实际关卡接入仍待完成 |
+| 游戏音效与录屏音轨 | 已接入合成音效、跟读静音、单音轨混音与资源清理；真实麦克风和听感待验收 | `../game-audio/issue.md` |
+| 录屏分享 | 系统引导与本机录屏实验已接入；完整混音/真机分享未验收 | `../recording-share/issue.md`，依赖 iPad 真机证据 |
+| 匿名排行榜 | 尚无客户端或服务端 | `../anonymous-board/issue.md`，依赖托管和数据规则 |
+| 统计埋点 | 独立同意的本机白名单计数、结算查看/导出/撤回已接入；远程统计未实现 | `../anonymous-metrics/issue.md`，远程部分仍依赖数据规则与托管 |
+
+下一步按依赖分别推进：人工词稿填写完成后接入并重新验收五个关卡；
+不依赖词稿的美术、家长隐私入口和真机 spike 可继续验收。
+录屏正式路线依赖真机证据；排行榜和远程统计依赖托管与数据规则。
+正式公开发布仍需确认运营主体、隐私联系方式、产品名称、内容权利和适用的合规要求。
+
+独立美术回归已修复单文件超时未生效的问题，并覆盖全部现有单位的图片/几何绘制和血条。
+此前美术验证见 `../production-assets/verification-2026-10-28.md`。
+此前语音修复见 `../speech-lifecycle/verification.md`。
+几何绘制证据见 `../production-assets/geometry-expansion.md`。
+本轮内容技术准备完成后：类型检查、186 项单元测试、9 项 CLI 测试、双入口构建、32 项浏览器测试通过，3 项内容 TODO 保留。
+首轮浏览器有两项失败，专项和全量复跑均通过；完整记录见 `../content-expansion/verification.md`，不替代实际内容接入和真机验收。
