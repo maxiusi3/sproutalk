@@ -7,6 +7,7 @@ export interface TowerKind {
   damage: number;
   /** 两次攻击之间的秒数。 */
   interval: number;
+  emoji?: string;
 }
 
 export type ZombieAbility =
@@ -31,6 +32,7 @@ export interface ZombieKind {
   ability?: ZombieAbility;
   /** 战场特性短标签（用于向玩家展示能力差异）。 */
   trait?: string;
+  emoji?: string;
 }
 
 export interface Song {
@@ -57,6 +59,7 @@ export interface Spawn {
 export interface LevelData {
   id: number;
   title: string;
+  theme?: 'xmas';
   /** 按顺序轮流唱的儿歌。 */
   songs: readonly string[];
   lanes: number;

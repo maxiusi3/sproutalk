@@ -5,6 +5,7 @@ import { speechRecognitionSupport } from '../speech/browser-recognition';
 import { fakeJudgement, KeyboardSpeechInput } from '../speech/keyboard-input';
 import type { Heard, SpeechInput } from '../speech/speech-input';
 import { consent } from '../privacy/consent';
+import { XMAS_ALIASES } from '../xmas/aliases';
 
 const params = new URLSearchParams(window.location.search);
 
@@ -31,7 +32,7 @@ export function setInputMode(mode: 'voice' | 'keys'): void {
 export function speechInput(): SpeechInput {
   input ??= inputMode === 'voice' ? {
     listen: (target, signal) => consent.voiceAllowed
-      ? new BrowserSpeechInput({}, (heard) => voiceInterimListener?.(heard)).listen(target, signal)
+      ? new BrowserSpeechInput({ aliases: XMAS_ALIASES }, (heard) => voiceInterimListener?.(heard)).listen(target, signal)
       : Promise.resolve({ ...fakeJudgement(target, 'silence'), error: 'consent-required' }),
   } : new KeyboardSpeechInput();
   return input;
