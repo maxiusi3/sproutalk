@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { say } from '../../../audio/tts';
 import { XMAS_NODES } from '../../../xmas/content';
-import { preloadArt } from '../../art';
 import { gameAudio, soundControl } from '../../audio';
 import { loadStars } from '../../progress';
 import { H, label, starString, W } from '../../ui';
@@ -24,7 +23,6 @@ export class XmasMapScene extends Phaser.Scene {
   }
 
   preload(): void {
-    preloadArt(this);
     preloadXmasArt(this);
   }
 
@@ -105,9 +103,9 @@ export class XmasMapScene extends Phaser.Scene {
         const pulse = this.add.circle(0, 0, 56, 0xffd84a, 0).setStrokeStyle(4, 0xffd84a, 0.85);
         parts.push(pulse);
         this.tweens.add({ targets: pulse, scale: 1.24, alpha: 0.1, duration: 950, repeat: -1 });
-        const arrow = label(this, 0, -92, '▼ 当前目标', 17, '#ffd84a', true).setOrigin(0.5).setStroke('#07122b', 4);
+        const arrow = label(this, 0, -108, '▼ 当前目标', 17, '#ffd84a', true).setOrigin(0.5).setStroke('#07122b', 4);
         parts.push(arrow);
-        this.tweens.add({ targets: arrow, y: -86, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+        this.tweens.add({ targets: arrow, y: -102, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       }
 
       const badgeColor = !unlocked ? 0x26314a : earned > 0 ? 0x1d684c : 0x275196;

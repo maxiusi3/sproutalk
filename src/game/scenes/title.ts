@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { say, speak } from '../../audio/tts';
-import { preloadArt } from '../art';
 import { gameAudio, soundControl } from '../audio';
 import { inputMode, voiceSupported } from '../services';
 import { H, label, W } from '../ui';
@@ -14,7 +13,6 @@ export class TitleScene extends Phaser.Scene {
   }
 
   preload(): void {
-    preloadArt(this);
     preloadXmasArt(this);
   }
 

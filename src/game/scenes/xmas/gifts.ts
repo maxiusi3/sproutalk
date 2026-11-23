@@ -43,14 +43,14 @@ export class XmasGiftsScene extends PromptScene {
     }
 
     // 窗内放置绘本小朋友精灵（缺失时回退 emoji）
-    const kidImg = xmasArtImage(this, 'xmas-kid', 112);
+    const kidImg = xmasArtImage(this, 'xmas-kid', 98);
     if (kidImg) {
-      this.kidContainer = this.add.container(234, 376, [kidImg]).setDepth(3);
+      this.kidContainer = this.add.container(234, 360, [kidImg]).setDepth(3);
     } else {
-      this.kidFallback = label(this, 0, 0, '🧒', 66).setOrigin(0.5);
-      this.kidContainer = this.add.container(234, 376, [this.kidFallback]).setDepth(3);
+      this.kidFallback = label(this, 0, 0, '🧒', 62).setOrigin(0.5);
+      this.kidContainer = this.add.container(234, 360, [this.kidFallback]).setDepth(3);
     }
-    this.tweens.add({ targets: this.kidContainer, y: 370, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.tweens.add({ targets: this.kidContainer, y: 355, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
     // 小朋友对话气泡
     const bubbleBg = this.add.graphics().setDepth(4);

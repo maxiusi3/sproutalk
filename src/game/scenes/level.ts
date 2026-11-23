@@ -58,8 +58,8 @@ export class LevelScene extends Phaser.Scene {
   constructor() { super('level'); }
 
   preload(): void {
-    preloadArt(this);
-    preloadXmasArt(this);
+    if (this.sim.level.theme === 'xmas') preloadXmasArt(this);
+    else preloadArt(this);
   }
 
   init(data: { levelId: number }): void {
@@ -110,7 +110,9 @@ export class LevelScene extends Phaser.Scene {
       }
       for (let slot = 0; slot < level.slots; slot++) {
         const slotColor = xmas ? 0x173157 : 0x183d36;
-        this.add.rectangle(this.fieldX(slot + 0.5), y, 72, 76, slotColor, artLoaded ? 0.14 : 0.6).setStrokeStyle(2, 0xffffff, artLoaded ? 0.2 : 0.25);
+        const fillAlpha = artLoaded ? (xmas ? 0.08 : 0.14) : 0.6;
+        const strokeAlpha = artLoaded ? (xmas ? 0.28 : 0.2) : 0.25;
+        this.add.rectangle(this.fieldX(slot + 0.5), y, 72, 76, slotColor, fillAlpha).setStrokeStyle(2, 0xffffff, strokeAlpha);
       }
     }
     if (xmas) {
@@ -399,7 +401,8 @@ export class LevelScene extends Phaser.Scene {
           .setDepth(1);
         this.zombieAuras.set(z.id, aura);
         if (z.kind.trait) {
-          const traitText = label(this, 0, 0, z.kind.trait, 13, '#ffe999').setOrigin(0.5, 0).setDepth(3);
+          const traitText = label(this, 0, 0, z.kind.trait, 13, '#ffe999', this.sim.level.theme === 'xmas').setOrigin(0.5, 0).setDepth(3);
+          if (this.sim.level.theme === 'xmas') traitText.setStroke('#07122b', 4);
           this.zombieTraits.set(z.id, traitText);
         }
       } else if (event.type === 'towerBuilt') {

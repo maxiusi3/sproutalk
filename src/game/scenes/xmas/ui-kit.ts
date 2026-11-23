@@ -3,6 +3,7 @@ import { ART } from '../../../art/manifest';
 import { gameAudio } from '../../audio';
 import { artImage } from '../../art';
 import { label } from '../../ui';
+import { xmasArtImage } from '../../xmas-art';
 import { burstSparkles } from './vfx';
 
 export interface XmasButtonOptions {
@@ -96,13 +97,14 @@ export function snowCard(
   gfx.strokeRoundedRect(-hw, -hh, width, height, 20);
 
   if (snowTop) {
-    gfx.fillStyle(0xf0f7ff, 0.92);
-    gfx.fillRoundedRect(-hw + 6, -hh - 4, width - 12, 10, 5);
-    const bumps = Math.max(3, Math.floor((width - 28) / 36));
-    for (let i = 0; i < bumps; i++) {
-      const bx = -hw + 22 + (i * (width - 44)) / Math.max(1, bumps - 1);
-      gfx.fillCircle(bx, -hh + 5, 8 + (i % 2) * 3);
-    }
+    gfx.fillStyle(0xeaf4ff, 0.94);
+    gfx.fillRoundedRect(-hw + 4, -hh - 4, width - 8, 9, { tl: 14, tr: 14, bl: 4, br: 4 });
+    // 两侧与中部柔和积雪垂边
+    gfx.fillCircle(-hw + 24, -hh + 4, 8);
+    gfx.fillCircle(-hw + 38, -hh + 2, 7);
+    gfx.fillCircle(0, -hh + 3, 7);
+    gfx.fillCircle(hw - 38, -hh + 2, 7);
+    gfx.fillCircle(hw - 24, -hh + 4, 8);
   }
 
   return scene.add.container(x, y, [gfx]);
@@ -170,7 +172,7 @@ export interface XmasCompanionControl {
 
 /** 戴圣诞小红帽的伙伴立绘，支持实时情绪动作反馈。 */
 export function createXmasCompanion(scene: Phaser.Scene, x: number, y: number, display = 90): XmasCompanionControl {
-  const sprite = artImage(scene, ART.companion.key, display);
+  const sprite = xmasArtImage(scene, 'xmas-companion', display) ?? artImage(scene, ART.companion.key, display);
   const parts: Phaser.GameObjects.GameObject[] = [];
   if (sprite) {
     parts.push(sprite);

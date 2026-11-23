@@ -46,6 +46,13 @@ test('all five Christmas levels accept keyboard verdicts, persist 3 stars, and r
     await active(page, sceneKey);
 
     if (levelId === 103) {
+      await expect.poll(() => page.evaluate(async () => {
+        const { game } = await import('/src/game/main.ts');
+        const scene = game.scene.getScene('level');
+        return scene.textures.exists('xmas-bg-lanes')
+          && scene.textures.exists('xmas-tower-bell')
+          && scene.textures.exists('xmas-zombie-snowimp');
+      })).toBe(true);
       await page.evaluate(async () => {
         const { game } = await import('/src/game/main.ts');
         const scene = game.scene.getScene('level');
@@ -67,6 +74,14 @@ test('all five Christmas levels accept keyboard verdicts, persist 3 stars, and r
 
     await active(page, 'result');
     expect(await page.evaluate((id) => JSON.parse(localStorage.getItem('justalk-stars') ?? '{}')[id], levelId)).toBe(3);
+    if (levelId === 101) {
+      expect(await page.evaluate(async () => {
+        const scene = (await import('/src/game/main.ts')).game.scene.getScene('result') as {
+          result: { maxCombo?: number; accuracy?: number };
+        };
+        return scene.result;
+      })).toMatchObject({ maxCombo: 7, accuracy: 1 });
+    }
 
     if (levelId < 105) {
       await page.mouse.click(512, 480);

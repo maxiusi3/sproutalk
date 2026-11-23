@@ -13,6 +13,7 @@ export const XMAS_ART: Readonly<Record<string, ArtAsset>> = {
   'xmas-bg-tree': asset('xmas-bg-tree', 'art/xmas/bg-tree.webp', '101 关点亮圣诞树广场', 1024),
   'xmas-bg-lanes': asset('xmas-bg-lanes', 'art/xmas/bg-lanes.webp', '103 关圣诞三路战场', 880),
   'xmas-bg-cottage': asset('xmas-bg-cottage', 'art/xmas/bg-cottage.webp', '104 关暖窗木屋庭院', 1024),
+  'xmas-companion': asset('xmas-companion', 'art/xmas/companion.png', '圣诞跟读区伙伴', 90),
   'xmas-sleigh': asset('xmas-sleigh', 'art/xmas/sleigh.png', '圣诞老人与驯鹿雪橇', 155),
   'xmas-boss': asset('xmas-boss', 'art/xmas/boss.png', '雪怪王 Boss', 195),
   'xmas-boss-happy': asset('xmas-boss-happy', 'art/xmas/boss-happy.png', '击败后开心雪人', 180),

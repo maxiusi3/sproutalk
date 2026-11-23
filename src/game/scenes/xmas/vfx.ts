@@ -155,8 +155,15 @@ export function flashVignette(
 /** 轻量子弹微震缩放脉冲（营造命中打击感）。 */
 export function hitStop(scene: Phaser.Scene, durationMs = 100): void {
   const cam = scene.cameras.main;
-  cam.zoomTo(1.028, Math.round(durationMs * 0.45), 'Quad.Out', true, (_cam, progress) => {
-    if (progress === 1) cam.zoomTo(1.0, Math.round(durationMs * 0.75), 'Sine.Out', true);
+  scene.tweens.killTweensOf(cam);
+  cam.setZoom(1);
+  scene.tweens.add({
+    targets: cam,
+    zoom: 1.024,
+    duration: Math.round(durationMs * 0.55),
+    yoyo: true,
+    ease: 'Quad.Out',
+    onComplete: () => cam.setZoom(1),
   });
 }
 

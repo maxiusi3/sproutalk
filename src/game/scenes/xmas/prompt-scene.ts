@@ -5,7 +5,6 @@ import { KeyboardSpeechInput } from '../../../speech/keyboard-input';
 import type { Heard } from '../../../speech/speech-input';
 import { findPromptLevel } from '../../../xmas/content';
 import { PromptSim, type PromptEvent, type PromptItem } from '../../../xmas/prompt-sim';
-import { preloadArt } from '../../art';
 import { gameAudio, soundControl } from '../../audio';
 import { runPromptTurns } from '../../prompt-loop';
 import { saveStars } from '../../progress';
@@ -57,7 +56,6 @@ export abstract class PromptScene extends Phaser.Scene {
   private currentItemKey = '';
 
   preload(): void {
-    preloadArt(this);
     preloadXmasArt(this);
   }
 

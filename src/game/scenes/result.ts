@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { LEVELS } from '../../content/levels';
 import type { RecordedClip } from '../../recording/recorder';
-import { preloadArt } from '../art';
 import { gameAudio } from '../audio';
 import { metrics } from '../metrics';
 import { resultMetricsControl } from '../metrics-ui';
@@ -30,8 +29,7 @@ export class ResultScene extends Phaser.Scene {
   }
 
   preload(): void {
-    preloadArt(this);
-    preloadXmasArt(this);
+    if (isXmasLevel(this.result.levelId)) preloadXmasArt(this);
   }
 
   init(data: ResultData): void {
