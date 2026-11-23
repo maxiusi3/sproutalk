@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { speak, stopSpeaking } from '../../audio/tts';
+import { hasSingingVoice, say, speak, stopSpeaking } from '../../audio/tts';
 import { CATALOG } from '../../content/catalog';
 import { LEVELS } from '../../content/levels';
 import { displayWords, type Verdict } from '../../judge/judge';
@@ -8,6 +8,7 @@ import { KeyboardSpeechInput } from '../../speech/keyboard-input';
 import type { Heard } from '../../speech/speech-input';
 import { consent } from '../../privacy/consent';
 import { LocalRecorder, recordingSupport, type RecordedClip, type RecordingFailure, type RecordingResult } from '../../recording/recorder';
+import { XMAS_CATALOG, XMAS_TD_LEVELS } from '../../xmas/content';
 import { drawSceneProp, drawTower, drawZombie, setZombieHp, towerColor } from '../looks';
 import { openRecordingOptions, recordingButton, recordingFailureHint } from '../recording-ui';
 import { saveStars } from '../progress';
@@ -18,6 +19,7 @@ import { runTurns, waitForFeedback } from '../turn-loop';
 import { ART } from '../../art/manifest';
 import { preloadArt } from '../art';
 import { button, label, W } from '../ui';
+import { addXmasSky } from './xmas/sky';
 
 const FIELD_LEFT = 145;
 const FIELD_WIDTH = 820;
@@ -57,8 +59,8 @@ export class LevelScene extends Phaser.Scene {
   }
 
   init(data: { levelId: number }): void {
-    const level = LEVELS.find((item) => item.id === data.levelId) ?? LEVELS[0];
-    this.sim = new LevelSim(level, CATALOG);
+    const level = [...LEVELS, ...XMAS_TD_LEVELS].find((item) => item.id === data.levelId) ?? LEVELS[0];
+    this.sim = new LevelSim(level, level.theme === 'xmas' ? XMAS_CATALOG : CATALOG);
     this.finishing = false;
     this.paused = false;
     this.zombies = new Map();
@@ -79,9 +81,11 @@ export class LevelScene extends Phaser.Scene {
 
   create(): void {
     const { level } = this.sim;
-    metrics.levelStarted(level.id);
+    const xmas = level.theme === 'xmas';
+    if (!xmas) metrics.levelStarted(level.id);
+    if (xmas) addXmasSky(this);
     soundControl(this.recordingLifetime.signal);
-    button(this, 95, 42, '← 选关', () => this.scene.start('levels'), { width: 150, height: 54, size: 22 });
+    button(this, 95, 42, xmas ? '← 小镇' : '← 选关', () => this.scene.start(xmas ? 'xmas-map' : 'levels'), { width: 150, height: 54, size: 22 });
     label(this, 205, 24, `${level.id}  ${level.title}`, 30, '#ffffff', true);
     this.lives = label(this, W - 30, 28, '', 25, '#ffaaaa').setOrigin(1, 0);
     this.song = label(this, 32, 94, '', 23, '#ffd84a');
@@ -90,30 +94,38 @@ export class LevelScene extends Phaser.Scene {
     this.add.rectangle(756, 98, 236, 24, 0x443355).setOrigin(0);
     this.energy = this.add.rectangle(756, 98, 0, 24, 0xffd84a).setOrigin(0);
 
-    const artLoaded = this.textures.exists(ART.battlefield.key);
+    const artLoaded = !xmas && this.textures.exists(ART.battlefield.key);
     for (let lane = 0; lane < level.lanes; lane++) {
       const y = this.laneY(lane);
       // 有素材时让背景自己呈现三路；没有素材时才用纯色路带。
       if (!artLoaded) {
-        this.add.rectangle(FIELD_LEFT - 30, y, FIELD_WIDTH + 60, LANE_HEIGHT - 6, lane % 2 ? 0x315b49 : 0x396651).setOrigin(0, 0.5);
+        const laneColor = xmas ? (lane % 2 ? 0x264b78 : 0x2d588a) : (lane % 2 ? 0x315b49 : 0x396651);
+        this.add.rectangle(FIELD_LEFT - 30, y, FIELD_WIDTH + 60, LANE_HEIGHT - 6, laneColor).setOrigin(0, 0.5);
       }
       for (let slot = 0; slot < level.slots; slot++) {
-        this.add.rectangle(this.fieldX(slot + 0.5), y, 72, 76, 0x183d36, artLoaded ? 0.16 : 0.6).setStrokeStyle(2, 0xffffff, artLoaded ? 0.18 : 0.25);
+        const slotColor = xmas ? 0x173157 : 0x183d36;
+        this.add.rectangle(this.fieldX(slot + 0.5), y, 72, 76, slotColor, artLoaded ? 0.16 : 0.6).setStrokeStyle(2, 0xffffff, artLoaded ? 0.18 : 0.25);
       }
     }
-    this.drawBattlefield(level.lanes);
-    drawSceneProp(this, 'crystal').setPosition(88, 322);
-    label(this, 64, 424, '水晶', 20, '#b8f4ff').setOrigin(0.5);
+    if (!xmas) this.drawBattlefield(level.lanes);
+    if (xmas) {
+      label(this, 78, 306, '🎄', 86).setOrigin(0.5);
+      label(this, 96, 362, '🎁', 42).setOrigin(0.5);
+      label(this, 64, 424, '圣诞树', 20, '#92f2a1').setOrigin(0.5);
+    } else {
+      drawSceneProp(this, 'crystal').setPosition(88, 322);
+      label(this, 64, 424, '水晶', 20, '#b8f4ff').setOrigin(0.5);
+    }
     this.add.rectangle(W / 2, 625, W - 32, 244, 0x302442).setStrokeStyle(2, 0x78628c);
     // 伙伴用素材本身表示，不再重复一个文字标签。
     drawSceneProp(this, 'companion').setPosition(58, 554);
     this.status = label(this, 125, 520, '', 24, '#e8e0fa');
-    label(this, W - 34, 565, '伙伴旋律领唱示范', 15, '#b4a8c8').setOrigin(1, 0);
+    label(this, W - 34, 565, xmas ? '圣诞歌朗读示范' : '伙伴旋律领唱示范', 15, '#b4a8c8').setOrigin(1, 0);
 
     this.correction = this.add.container(0, 0, [
       this.add.rectangle(W / 2, 326, W, 348, 0x20182e, 0.8),
-      label(this, W / 2, 300, '僵尸暂停了，跟伙伴慢慢说', 34, '#ffd84a', true).setOrigin(0.5),
-      label(this, W / 2, 355, '跟读命中后继续保护水晶', 24).setOrigin(0.5),
+      label(this, W / 2, 300, xmas ? '雪怪暂停了，跟伙伴慢慢说' : '僵尸暂停了，跟伙伴慢慢说', 34, '#ffd84a', true).setOrigin(0.5),
+      label(this, W / 2, 355, xmas ? '跟读命中后继续守护圣诞树' : '跟读命中后继续保护水晶', 24).setOrigin(0.5),
     ]).setDepth(20).setVisible(false);
 
     if (inputMode === 'keys') {
@@ -195,7 +207,7 @@ export class LevelScene extends Phaser.Scene {
     const sim = this.sim;
     void runTurns(sim, {
       input: speechInput(),
-      speak: (text, rate, signal) => speak(text, { rate, signal, onWord: (charIndex) => {
+      speak: (text, rate, signal) => (hasSingingVoice(text) ? speak : say)(text, { rate, signal, onWord: (charIndex) => {
         if (!signal.aborted) {
           const index = displayWords(text.slice(0, charIndex)).length;
           this.words.forEach((word, i) => word.setColor(i === index ? '#ffd84a' : '#ffffff'));
@@ -323,7 +335,7 @@ export class LevelScene extends Phaser.Scene {
         const text = song.lines[i];
         this.showLine({ song, index: i, text });
         this.status.setText(`整首连唱示范中（第 ${i + 1}/${song.lines.length} 句）♪`);
-        await speak(text, {
+        await (hasSingingVoice(text) ? speak : say)(text, {
           rate: 0.85,
           signal: abort.signal,
           onWord: (charIndex) => {
@@ -395,7 +407,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private refresh(): void {
-    this.lives.setText(`水晶生命 ${this.sim.lives}`);
+    this.lives.setText(`${this.sim.level.theme === 'xmas' ? '圣诞树生命' : '水晶生命'} ${this.sim.lives}`);
     this.energy.setSize(236 * Math.min(1, this.sim.energy / this.sim.rules.towerCost), 24);
     this.correction.setVisible(this.sim.phase === 'correcting');
     const t = this.sim.time;
@@ -471,7 +483,7 @@ export class LevelScene extends Phaser.Scene {
     const data = { levelId: this.sim.level.id, won, stars: this.sim.stars };
     if (won) {
       saveStars(data.levelId, data.stars);
-      metrics.levelCompleted(data.levelId);
+      if (this.sim.level.theme !== 'xmas') metrics.levelCompleted(data.levelId);
     }
     const lifetime = this.recordingLifetime;
     const pending = this.recordingPending;

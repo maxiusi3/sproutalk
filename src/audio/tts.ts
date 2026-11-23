@@ -3,6 +3,8 @@
 // 当测试环境显式桩替 window.speechSynthesis.speak 时，走桩替快进路径以保持测试兼容。
 
 import { gameAudio } from '../game/audio';
+import { displayWords } from '../judge/judge';
+import { SINGING_TRACKS } from './singing-tracks';
 import { findLineScore, scoreDurationSeconds, wordCharOffsets } from './song-melody';
 
 export interface SpeakOptions {
@@ -21,12 +23,61 @@ function hasMockedSpeechSynthesis(): boolean {
   return !Function.prototype.toString.call(fn).includes('[native code]');
 }
 
+/** 文本是否有对应的曲谱和预渲染领唱音轨。 */
+export function hasSingingVoice(text: string): boolean {
+  const score = findLineScore(text);
+  if (!score) return false;
+  const key = displayWords(text).join(' ').toLowerCase();
+  return Boolean(SINGING_TRACKS[key]);
+}
+
+function speakWithSynthesis(text: string, options: SpeakOptions = {}): Promise<string | undefined> {
+  const { rate = 0.85, lang = 'en-US', signal, onWord } = options;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve('tts-unsupported');
+  return new Promise((resolve) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    utterance.rate = rate;
+    const finish = (error?: string) => {
+      clearTimeout(fallback);
+      signal?.removeEventListener('abort', abort);
+      if (cancelPending === abort) cancelPending = undefined;
+      utterance.onend = null;
+      utterance.onerror = null;
+      utterance.onboundary = null;
+      resolve(error);
+    };
+    const abort = () => {
+      finish('tts-aborted');
+      speechSynthesis.cancel();
+    };
+    const fallback = setTimeout(() => {
+      finish('tts-no-end-event');
+      speechSynthesis.cancel();
+    }, (2000 + text.length * 150) / rate);
+    cancelPending = abort;
+    signal?.addEventListener('abort', abort, { once: true });
+    utterance.onend = () => finish();
+    utterance.onerror = (e) => finish(`tts-${e.error}`);
+    utterance.onboundary = (e) => { if (e.name === 'word') onWord?.(e.charIndex); };
+    try { speechSynthesis.speak(utterance); }
+    catch { finish('tts-unavailable'); }
+  });
+}
+
+/** 用浏览器语音合成朗读一段文本（用于单词、指令、NPC 台词及没有领唱音轨的歌句）。 */
+export function say(text: string, options: SpeakOptions = {}): Promise<string | undefined> {
+  stopSpeaking();
+  if (options.signal?.aborted) return Promise.resolve('tts-aborted');
+  return speakWithSynthesis(text, options);
+}
+
 /** 领唱示范一段英文歌句，唱完后 resolve；出错或中止时 resolve 错误描述，不会 reject。 */
 export function speak(text: string, options: SpeakOptions = {}): Promise<string | undefined> {
   stopSpeaking();
   if (options.signal?.aborted) return Promise.resolve('tts-aborted');
 
-  const { rate = 0.85, lang = 'en-US', signal, onWord } = options;
+  const { rate = 0.85, signal, onWord } = options;
   const score = findLineScore(text);
 
   // 真实浏览器且匹配到曲谱时，使用旋律领唱引擎（不调用平调 speechSynthesis 朗读）
@@ -90,36 +141,7 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<string 
     return Promise.resolve(undefined);
   }
 
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve('tts-unsupported');
-  return new Promise((resolve) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.rate = rate;
-    const finish = (error?: string) => {
-      clearTimeout(fallback);
-      signal?.removeEventListener('abort', abort);
-      if (cancelPending === abort) cancelPending = undefined;
-      utterance.onend = null;
-      utterance.onerror = null;
-      utterance.onboundary = null;
-      resolve(error);
-    };
-    const abort = () => {
-      finish('tts-aborted');
-      speechSynthesis.cancel();
-    };
-    const fallback = setTimeout(() => {
-      finish('tts-no-end-event');
-      speechSynthesis.cancel();
-    }, (2000 + text.length * 150) / rate);
-    cancelPending = abort;
-    signal?.addEventListener('abort', abort, { once: true });
-    utterance.onend = () => finish();
-    utterance.onerror = (e) => finish(`tts-${e.error}`);
-    utterance.onboundary = (e) => { if (e.name === 'word') onWord?.(e.charIndex); };
-    try { speechSynthesis.speak(utterance); }
-    catch { finish('tts-unavailable'); }
-  });
+  return speakWithSynthesis(text, options);
 }
 
 export function stopSpeaking(): void {

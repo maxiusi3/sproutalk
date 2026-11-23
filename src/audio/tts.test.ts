@@ -3,7 +3,7 @@ import { CATALOG } from '../content/catalog';
 import { displayWords } from '../judge/judge';
 import { SINGING_TRACKS } from './singing-tracks';
 import { findLineScore, midiToHz, wordCharOffsets } from './song-melody';
-import { speak, stopSpeaking } from './tts';
+import { hasSingingVoice, say, speak, stopSpeaking } from './tts';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -52,4 +52,43 @@ it('stopSpeaking settles the pending demonstration and clears its fallback', asy
   stopSpeaking();
   await expect(result).resolves.toBe('tts-aborted');
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it('say() forwards lang and rate to speechSynthesis and settles on abort', async () => {
+  vi.useFakeTimers();
+  const spoken: Array<{ text: string; lang?: string; rate?: number }> = [];
+  class FakeUtterance {
+    lang?: string;
+    rate?: number;
+    onend: (() => void) | null = null;
+    constructor(readonly text: string) {}
+  }
+  const synth = {
+    speak: vi.fn((u: FakeUtterance) => {
+      spoken.push({ text: u.text, lang: u.lang, rate: u.rate });
+      setTimeout(() => u.onend?.(), 10);
+    }),
+    cancel: vi.fn(),
+  };
+  vi.stubGlobal('window', { speechSynthesis: synth, AudioContext: class {} });
+  vi.stubGlobal('speechSynthesis', synth);
+  vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+
+  const ok = say('红色彩球', { lang: 'zh-CN', rate: 0.65 });
+  await vi.advanceTimersByTimeAsync(10);
+  await expect(ok).resolves.toBeUndefined();
+  expect(spoken).toEqual([{ text: '红色彩球', lang: 'zh-CN', rate: 0.65 }]);
+
+  const controller = new AbortController();
+  synth.speak = vi.fn();
+  const aborted = say('Fly up!', { signal: controller.signal });
+  controller.abort();
+  await expect(aborted).resolves.toBe('tts-aborted');
+  expect(synth.cancel).toHaveBeenCalled();
+});
+
+it('hasSingingVoice distinguishes pitched catalog lines from spoken Christmas prompts', () => {
+  expect(hasSingingVoice('Twinkle, twinkle, little star')).toBe(true);
+  expect(hasSingingVoice('Jingle bells, jingle bells')).toBe(false);
+  expect(hasSingingVoice('Fly up!')).toBe(false);
 });

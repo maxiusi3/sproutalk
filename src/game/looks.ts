@@ -21,6 +21,7 @@ const ZOMBIE_COLORS: Readonly<Record<string, number>> = {
 const TOWER_COLORS: Readonly<Record<string, number>> = {
   star: 0xffd84a, pumpkin: 0xff8c1a, animal: 0xc68642,
   boat: 0x52bde3, lamb: 0xf4ebd5, bridge: 0x8d9fa5,
+  bell: 0xffd84a, gift: 0xff5a6e,
 };
 
 const HP_WIDTH = 50;
@@ -33,7 +34,11 @@ export function drawZombie(scene: Phaser.Scene, kind: ZombieKind): Phaser.GameOb
   const r = kind.id === 'big' ? 36 : 28;
   const art = artKeyForZombie(kind.id);
   const sprite = art ? artImage(scene, art, ART[art].display) : undefined;
-  const body = sprite ? [sprite] : zombieGeometry(scene, kind, r);
+  const body = sprite
+    ? [sprite]
+    : kind.emoji
+      ? [scene.add.text(0, 0, kind.emoji, { fontSize: `${kind.id === 'badsnowman' ? 62 : 52}px`, padding: { top: 4, bottom: 4 } }).setOrigin(0.5)]
+      : zombieGeometry(scene, kind, r);
   // 帽子、触角与翅膀也计入轮廓，血条不能只按圆形身体的半径定位。
   const bounds = body.map((part) => part.getBounds());
   const top = Math.min(...bounds.map((part) => part.top));
@@ -102,6 +107,12 @@ export function drawTower(scene: Phaser.Scene, kind: TowerKind): Phaser.GameObje
   const art = artKeyForTower(kind.id);
   const sprite = art ? artImage(scene, art, ART[art].display) : undefined;
   if (sprite) return scene.add.container(0, 0, [sprite]);
+  if (kind.emoji) {
+    return scene.add.container(0, 0, [
+      scene.add.circle(0, 0, 30, 0x1a3868, 0.85).setStrokeStyle(2, color, 0.8),
+      scene.add.text(0, 0, kind.emoji, { fontSize: '42px', padding: { top: 2, bottom: 2 } }).setOrigin(0.5),
+    ]);
+  }
   let parts: Phaser.GameObjects.GameObject[];
   switch (kind.id) {
     case 'star':

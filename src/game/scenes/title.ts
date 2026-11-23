@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { speak } from '../../audio/tts';
+import { say, speak } from '../../audio/tts';
 import { inputMode, voiceSupported } from '../services';
 import { gameAudio, soundControl } from '../audio';
 import { button, H, label, W } from '../ui';
+import { addXmasSky } from './xmas/sky';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -19,14 +20,25 @@ export class TitleScene extends Phaser.Scene {
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
     this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
-    label(this, W / 2, 210, '唱儿歌打僵尸', 72, '#ffd84a', true).setOrigin(0.5);
-    label(this, W / 2, 305, '开口，让防御塔亮起来', 36).setOrigin(0.5);
-    button(this, W / 2, 440, '开始', () => {
+
+    addXmasSky(this);
+    label(this, W / 2, 145, '圣诞小镇大救援', 66, '#ffd84a', true).setOrigin(0.5);
+    label(this, W / 2, 224, '开口说英语，帮圣诞老人救回圣诞夜', 30, '#e3eeff').setOrigin(0.5);
+
+    button(this, W / 2, 330, '🎄 圣诞小镇大救援', () => {
+      void gameAudio.unlock();
+      // 在点击里直接调用 say，确保 iOS 解锁后续朗读。
+      void say('Merry Christmas!');
+      this.scene.start('xmas-map');
+    }, { width: 340, height: 76, color: 0xb83333, size: 28 });
+
+    // 保留 (W/2, 440) 坐标，兼容既有万圣节流程与 E2E 测试。
+    button(this, W / 2, 440, '🎃 唱儿歌打僵尸', () => {
       void gameAudio.unlock();
       // 在点击里先朗读一句，iOS 才允许之后自动朗读。
       void speak("Let's sing!");
       this.scene.start('levels');
-    });
+    }, { width: 280, height: 76, size: 26 });
 
     const mode =
       inputMode === 'voice'
