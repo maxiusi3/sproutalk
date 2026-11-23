@@ -2,9 +2,11 @@
 
 import Phaser from 'phaser';
 import { ART, artKeyForTower, artKeyForZombie } from '../art/manifest';
+import { xmasArtKeyForTower, xmasArtKeyForZombie } from '../art/xmas-manifest';
 import type { TowerKind, ZombieKind } from '../content/types';
 import { artImage } from './art';
 import { label } from './ui';
+import { xmasArtImage } from './xmas-art';
 
 const ZOMBIE_COLORS: Readonly<Record<string, number>> = {
   walker: 0x8fd16a,
@@ -33,7 +35,12 @@ export function towerColor(kind: TowerKind): number {
 export function drawZombie(scene: Phaser.Scene, kind: ZombieKind): Phaser.GameObjects.Container {
   const r = kind.id === 'big' ? 36 : 28;
   const art = artKeyForZombie(kind.id);
-  const sprite = art ? artImage(scene, art, ART[art].display) : undefined;
+  const xmasArt = !art ? xmasArtKeyForZombie(kind.id) : undefined;
+  const sprite = art
+    ? artImage(scene, art, ART[art].display)
+    : xmasArt
+      ? xmasArtImage(scene, xmasArt)
+      : undefined;
   const body = sprite
     ? [sprite]
     : kind.emoji
@@ -105,7 +112,12 @@ export function drawTower(scene: Phaser.Scene, kind: TowerKind): Phaser.GameObje
   const color = towerColor(kind);
   const ink = 0x1b1b1b;
   const art = artKeyForTower(kind.id);
-  const sprite = art ? artImage(scene, art, ART[art].display) : undefined;
+  const xmasArt = !art ? xmasArtKeyForTower(kind.id) : undefined;
+  const sprite = art
+    ? artImage(scene, art, ART[art].display)
+    : xmasArt
+      ? xmasArtImage(scene, xmasArt)
+      : undefined;
   if (sprite) return scene.add.container(0, 0, [sprite]);
   if (kind.emoji) {
     return scene.add.container(0, 0, [
