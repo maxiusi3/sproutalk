@@ -8,7 +8,8 @@ interface Snowflake {
 }
 
 /** 圣诞深蓝夜空渐变背景与持续循环的飘雪效果。 */
-export function addXmasSky(scene: Phaser.Scene): void {
+export function addXmasSky(scene: Phaser.Scene, options: { moon?: boolean } = {}): void {
+  const { moon = true } = options;
   const bands: readonly [number, number][] = [
     [0x091633, 0.28],
     [0x0e214a, 0.28],
@@ -39,9 +40,11 @@ export function addXmasSky(scene: Phaser.Scene): void {
     });
   }
 
-  // 右上角暖黄月亮
-  scene.add.circle(W - 92, 110, 32, 0xffe89e, 0.9).setDepth(-29);
-  scene.add.circle(W - 80, 102, 26, 0x0e214a, 1).setDepth(-29);
+  // 右上角暖黄月亮（仅标题页、地图与结算页显示，避免遮挡战斗血条/能量条）
+  if (moon) {
+    scene.add.circle(W - 92, 110, 32, 0xffe89e, 0.9).setDepth(-29);
+    scene.add.circle(W - 80, 102, 26, 0x091633, 1).setDepth(-29);
+  }
 
   // 飘雪粒子（轻盈柔和，不遮挡 UI）
   const flakes: Snowflake[] = [];

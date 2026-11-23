@@ -28,8 +28,8 @@ export class XmasGiftsScene extends PromptScene {
     this.kid = label(this, 235, 296, '🧒', 62).setOrigin(0.5);
 
     // 小朋友对话气泡
-    this.add.rectangle(365, 138, 280, 74, 0xffffff, 0.96).setStrokeStyle(3, 0x5c84c7).setDepth(4);
-    this.bubbleText = label(this, 365, 138, '听听小朋友想要什么？', 21, '#1a2c54', true)
+    this.add.rectangle(410, 142, 268, 74, 0xffffff, 0.96).setStrokeStyle(3, 0x5c84c7).setDepth(4);
+    this.bubbleText = label(this, 410, 142, '听听小朋友想要什么？', 21, '#1a2c54', true)
       .setOrigin(0.5)
       .setWordWrapWidth(256)
       .setAlign('center')

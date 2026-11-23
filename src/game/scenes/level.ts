@@ -83,7 +83,7 @@ export class LevelScene extends Phaser.Scene {
     const { level } = this.sim;
     const xmas = level.theme === 'xmas';
     if (!xmas) metrics.levelStarted(level.id);
-    if (xmas) addXmasSky(this);
+    if (xmas) addXmasSky(this, { moon: false });
     soundControl(this.recordingLifetime.signal);
     button(this, 95, 42, xmas ? '← 小镇' : '← 选关', () => this.scene.start(xmas ? 'xmas-map' : 'levels'), { width: 150, height: 54, size: 22 });
     label(this, 205, 24, `${level.id}  ${level.title}`, 30, '#ffffff', true);

@@ -47,7 +47,7 @@ export abstract class PromptScene extends Phaser.Scene {
   }
 
   create(): void {
-    addXmasSky(this);
+    addXmasSky(this, { moon: false });
     soundControl(this.lifetime.signal);
 
     // 顶部状态栏
