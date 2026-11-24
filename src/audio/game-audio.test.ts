@@ -228,4 +228,18 @@ describe('game audio bus', () => {
     stop?.();
     expect(f.context.oscillators.every((node) => node.outputs.size === 0)).toBe(true);
   });
+
+  it('schedules real Christmas neural track melody frequencies with singXmasLine and cleans up on stop', async () => {
+    const f = fixture();
+    await f.audio.unlock();
+    const score = findXmasLineScore('We wish you a Merry Christmas', 'wish:2')!;
+    const stop = f.audio.singXmasLine(score, 0.85);
+    expect(stop).toBeTypeOf('function');
+    expect(f.context.oscillators).toHaveLength(score.notes.length);
+    expect(f.context.oscillators.map((osc) => Math.round(osc.frequency.value))).toEqual(
+      score.notes.map((note) => Math.round(midiToHz(note.midi))),
+    );
+    stop?.();
+    expect(f.context.oscillators.every((node) => node.outputs.size === 0)).toBe(true);
+  });
 });

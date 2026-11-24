@@ -22,8 +22,8 @@ export function nextXmasLevel(id: number): number | undefined {
 
 export function startXmasLevel(scene: Phaser.Scene, id: number): void {
   const kind = xmasKind(id);
-  if (kind === 'td') {
-    scene.scene.start('level', { levelId: id });
+  if (kind === 'defense') {
+    scene.scene.start('xmas-defense', { levelId: id });
   } else if (kind) {
     scene.scene.start(`xmas-${kind}`, { levelId: id });
   }

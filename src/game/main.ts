@@ -6,6 +6,7 @@ import { ResultScene } from './scenes/result';
 import { XmasMapScene } from './scenes/xmas/map';
 import { XmasDecorateScene } from './scenes/xmas/decorate';
 import { XmasSleighScene } from './scenes/xmas/sleigh';
+import { XmasDefenseScene } from './scenes/xmas/defense';
 import { XmasGiftsScene } from './scenes/xmas/gifts';
 import { XmasBossScene } from './scenes/xmas/boss';
 import { H, W } from './ui';
@@ -28,6 +29,7 @@ export const game = new Phaser.Game({
     XmasMapScene,
     XmasDecorateScene,
     XmasSleighScene,
+    XmasDefenseScene,
     XmasGiftsScene,
     XmasBossScene,
   ],

@@ -39,9 +39,12 @@ export class XmasBossScene extends PromptScene {
     this.add.rectangle(625, 114, 342, 24, 0x1a1333).setOrigin(0, 0.5).setStrokeStyle(2, 0xffffff, 0.45);
     this.hpDelay = this.add.rectangle(625, 114, 342, 24, 0xffffff, 0.85).setOrigin(0, 0.5);
     this.hpFill = this.add.rectangle(625, 114, 342, 24, 0xff5268).setOrigin(0, 0.5);
-    // 阶段刻度分隔线（第 1 段后剩 6/9，第 2 段后剩 4/9）
-    this.add.rectangle(625 + 342 * (4 / 9), 114, 3, 24, 0x091329, 0.9);
-    this.add.rectangle(625 + 342 * (6 / 9), 114, 3, 24, 0x091329, 0.9);
+    // 阶段刻度分隔线（共 13 点：第 1 段后剩 9/13，第 2 段后剩 5/13）
+    const total = this.sim.level.prompts.length;
+    const afterStage1 = Math.max(0, total - 4);
+    const afterStage2 = Math.max(0, total - 8);
+    this.add.rectangle(625 + 342 * (afterStage2 / total), 114, 3, 24, 0x091329, 0.9);
+    this.add.rectangle(625 + 342 * (afterStage1 / total), 114, 3, 24, 0x091329, 0.9);
 
     // 雪夜战场地面
     this.add.ellipse(W / 2, 434, 920, 48, 0xd8ebff, 0.22).setDepth(-5);

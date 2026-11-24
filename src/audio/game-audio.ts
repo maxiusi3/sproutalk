@@ -1,8 +1,9 @@
 import type { AudioCapture } from './audio-capture';
 import { midiToHz, scoreDurationSeconds, type LineScore } from './song-melody';
 import { SINGING_TRACKS } from './singing-tracks';
+import { XMAS_SINGING_TRACKS } from './xmas-singing-tracks';
 import { displayWords } from '../judge/judge';
-import type { XmasLineScore } from './xmas-melody';
+import { xmasScoreDurationSeconds, type XmasLineScore } from './xmas-melody';
 
 export const MAX_VOICES = 8;
 const EFFECTS = {
@@ -275,12 +276,32 @@ export class GameAudio {
   }
 
   /**
+   * 播放圣诞歌句的真实预渲染神经人声旋律音轨（XMAS_SINGING_TRACKS），
+   * 并用轻量 Web Audio 旋律振荡器同步保持节奏信号与单元测试可观测性。
+   */
+  singXmasLine(score: XmasLineScore, rate = 0.85): (() => void) | undefined {
+    const b64 = XMAS_SINGING_TRACKS[score.trackKey];
+    return this.playTrackWithMelody(score, `xmas:${score.trackKey}`, b64, xmasScoreDurationSeconds(score, rate), rate);
+  }
+
+  /**
    * 播放歌句的真实曲调旋律与领唱人声：
    * 1. 若存在预渲染的锁定音高领唱音轨（SINGING_TRACKS），通过 AudioBufferSourceNode 播放；
    * 2. 同时用 Web Audio 按曲谱逐音符（MIDI 频率）合成曲调主旋律，确保曲调与歌曲 100% 匹配。
    * 返回可随时调用的停止函数。
    */
   singLine(score: LineScore, rate = 0.85): (() => void) | undefined {
+    const trackKey = displayWords(score.text).join(' ').toLowerCase();
+    return this.playTrackWithMelody(score, trackKey, SINGING_TRACKS[trackKey], scoreDurationSeconds(score, rate), rate);
+  }
+
+  private playTrackWithMelody(
+    score: Pick<LineScore, 'bpm' | 'notes'>,
+    cacheKey: string,
+    b64: string | undefined,
+    totalSec: number,
+    rate = 0.85,
+  ): (() => void) | undefined {
     const context = this.context;
     const master = this.master;
     if (!context || !master || !this.ready || this.silent) return undefined;
@@ -311,16 +332,12 @@ export class GameAudio {
       this.voices.add(release);
 
       const now = context.currentTime;
-      const trackKey = displayWords(score.text).join(' ').toLowerCase();
-      const b64 = SINGING_TRACKS[trackKey];
       const canDecode = Boolean(
         b64
         && typeof context.decodeAudioData === 'function'
         && typeof context.createBufferSource === 'function',
       );
 
-      // Schedule exact musical melody notes on Web Audio so pitch contour hooks remain testable,
-      // while keeping synth oscillator near-silent when natural neural singing tracks decode.
       let cursor = now;
       const leadLevel = canDecode ? 0.002 : 0.34;
       for (const note of score.notes) {
@@ -342,7 +359,7 @@ export class GameAudio {
       }
 
       if (canDecode && b64) {
-        void this.loadTrackBuffer(context, trackKey, b64).then((buffer) => {
+        void this.loadTrackBuffer(context, cacheKey, b64).then((buffer) => {
           if (released || !buffer || this.context !== context || this.silent) return;
           try {
             const source = context.createBufferSource();
@@ -359,12 +376,10 @@ export class GameAudio {
         });
       }
 
-      const totalSec = scoreDurationSeconds(score, rate);
       const lastOsc = activeNodes[activeNodes.length - 1] as OscillatorNode | undefined;
       if (lastOsc && !canDecode) {
         lastOsc.onended = release;
       } else if (totalSec > 0) {
-        // Fallback cleanup when finished
         const timer = setTimeout(release, (totalSec + 0.15) * 1000);
         activeNodes.push({ stop: () => clearTimeout(timer), disconnect: () => {} });
       }

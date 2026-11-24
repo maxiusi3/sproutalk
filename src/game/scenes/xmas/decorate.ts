@@ -88,7 +88,8 @@ export class XmasDecorateScene extends PromptScene {
 
     // 在广场 7 个角落摆放待寻找的圣诞挂饰
     this.sim.level.prompts.forEach((item, i) => {
-      const spot = HIDE_SPOTS[i] ?? HIDE_SPOTS[0];
+      if (i >= HIDE_SPOTS.length) return;
+      const spot = HIDE_SPOTS[i];
       const orn = label(this, spot.x, spot.y, item.emoji, i === 6 ? 48 : 38)
         .setOrigin(0.5)
         .setAlpha(0.84)
@@ -113,24 +114,31 @@ export class XmasDecorateScene extends PromptScene {
   protected onEvent(event: PromptEvent): void {
     if (event.type === 'success') {
       const idx = event.index;
-      const slot = TREE_SLOTS[idx] ?? TREE_SLOTS[TREE_SLOTS.length - 1];
-      const orn = this.hiddenOrnaments[idx];
-      this.slotRings[idx]?.setStrokeStyle(2, 0xffd84a, 0.95);
-      gameAudio.playXmas('giftPop');
+      if (idx < HIDE_SPOTS.length) {
+        const slot = TREE_SLOTS[idx] ?? TREE_SLOTS[TREE_SLOTS.length - 1];
+        const orn = this.hiddenOrnaments[idx];
+        this.slotRings[idx]?.setStrokeStyle(2, 0xffd84a, 0.95);
+        gameAudio.playXmas('giftPop');
 
-      if (orn) {
-        orn.setAlpha(1).setScale(idx === TREE_SLOTS.length - 1 ? 1.15 : 1.02).setDepth(7);
-        this.placedOrnaments.push(orn);
-        flyWithTrail(this, orn, slot.x, slot.y, 520, 0xffd84a, () => {
-          burstSparkles(this, slot.x, slot.y, 0xffd84a, 14, 64);
-          this.igniteLights(idx === TREE_SLOTS.length - 1 ? FAIRY_LIGHTS.length : Math.min(FAIRY_LIGHTS.length, this.litBulbs + 3));
-          if (idx === TREE_SLOTS.length - 1) this.lightUpTree();
-        });
-      }
-      if (idx + 1 < HIDE_SPOTS.length) {
-        this.focusOrnament(idx + 1);
+        if (orn) {
+          orn.setAlpha(1).setScale(idx === TREE_SLOTS.length - 1 ? 1.15 : 1.02).setDepth(7);
+          this.placedOrnaments.push(orn);
+          flyWithTrail(this, orn, slot.x, slot.y, 520, 0xffd84a, () => {
+            burstSparkles(this, slot.x, slot.y, 0xffd84a, 14, 64);
+            this.igniteLights(idx === TREE_SLOTS.length - 1 ? FAIRY_LIGHTS.length : Math.min(FAIRY_LIGHTS.length, this.litBulbs + 3));
+            if (idx === TREE_SLOTS.length - 1) this.lightUpTree();
+          });
+        }
+        if (idx + 1 < HIDE_SPOTS.length) {
+          this.focusOrnament(idx + 1);
+        } else {
+          this.spotlight.setVisible(false);
+        }
       } else {
-        this.spotlight.setVisible(false);
+        // 圣诞大合唱终章：全树彩灯金色烟花齐放
+        gameAudio.playXmas('sleighBells');
+        burstSparkles(this, 383, 210, 0xffd84a, 20, 140);
+        launchConfetti(this, 24);
       }
     } else if (event.type === 'fail') {
       const cur = this.hiddenOrnaments[this.sim.index];
@@ -149,7 +157,11 @@ export class XmasDecorateScene extends PromptScene {
   }
 
   private focusOrnament(index: number): void {
-    if (index >= HIDE_SPOTS.length) return;
+    if (index >= HIDE_SPOTS.length) {
+      this.spotlight.setVisible(false);
+      this.spotPulse?.stop();
+      return;
+    }
     const spot = HIDE_SPOTS[index];
     this.tweens.add({ targets: this.spotlight, x: spot.x, y: spot.y, duration: 280, ease: 'Sine.Out' });
     this.spotPulse?.stop();

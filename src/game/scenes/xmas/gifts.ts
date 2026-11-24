@@ -72,6 +72,11 @@ export class XmasGiftsScene extends PromptScene {
     if (this.renderedIndex !== this.sim.index) {
       this.renderOptions(item.options ?? [], this.sim.index);
     }
+    if (item.sung) {
+      this.kidFallback?.setText('😄');
+      this.bubbleText.setText('Merry Christmas! 一起唱歌吧 ♪');
+      return;
+    }
     if (state === 'cue') {
       this.kidFallback?.setText('🧒');
       this.kidContainer.setAngle(0);
@@ -94,6 +99,12 @@ export class XmasGiftsScene extends PromptScene {
 
   protected onEvent(event: PromptEvent): void {
     if (event.type === 'success') {
+      if (event.item.sung) {
+        gameAudio.playXmas('sleighBells');
+        burstSparkles(this, 234, 340, 0xffd84a, 18, 86);
+        this.bubbleText.setText('We wish you a Merry Christmas! 🎄');
+        return;
+      }
       const match = this.optionCards.find((c) => c.target === event.item.target);
       match?.highlight.setVisible(true);
       this.kidFallback?.setText('😄');
@@ -116,7 +127,11 @@ export class XmasGiftsScene extends PromptScene {
     }
   }
 
-  protected async afterSuccess(_item: PromptItem, signal: AbortSignal): Promise<void> {
+  protected async afterSuccess(item: PromptItem, signal: AbortSignal): Promise<void> {
+    if (item.sung) {
+      this.setBubbleStatus('欢唱圣诞祝福中！ 🎶');
+      return;
+    }
     this.setBubbleStatus('小朋友开心收下礼物啦！ 💛');
     await say('Thank you! Merry Christmas!', { rate: 0.9, signal });
   }
@@ -124,6 +139,10 @@ export class XmasGiftsScene extends PromptScene {
   private renderOptions(options: readonly PromptOption[], index: number): void {
     this.renderedIndex = index;
     for (const card of this.optionCards) card.container.destroy();
+    if (options.length === 0) {
+      this.optionCards = [];
+      return;
+    }
     this.optionCards = options.map((opt, i) => {
       const x = OPTION_X[i] ?? 730;
       const card = snowCard(this, x, 315, 146, 190, { fill: 0x162c59, alpha: 0.94, stroke: 0x729ee3 });

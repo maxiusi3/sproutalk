@@ -1,6 +1,7 @@
-/** 圣诞词汇在语音识别里常见的同音/近似误识别词表（全部小写）。 */
+/** 圣诞词汇与歌词在语音识别里常见的同音/近似误识别词表（全部小写）。 */
 export const XMAS_ALIASES: Readonly<Record<string, readonly string[]>> = {
   bell: ['belle', 'bel', 'bill'],
+  bells: ['bell', 'belle', 'bills'],
   ball: ['bowl', 'bull', 'paul'],
   gold: ['goal', 'cold'],
   bow: ['bo', 'boat'],
@@ -9,8 +10,18 @@ export const XMAS_ALIASES: Readonly<Record<string, readonly string[]>> = {
   drum: ['drums', 'strum'],
   robot: ['robert'],
   teddy: ['eddie', 'ted', 'betty'],
+  train: ['rain', 'chain', 'brain'],
+  puppy: ['happy', 'poppy', 'puppies'],
   merry: ['mary', 'marry', 'very'],
   christmas: ['chris', 'crisis'],
   star: ['stuck', 'start'],
   jingle: ['jungle', 'single'],
+  dashing: ['fashion', 'smashing'],
+  sleigh: ['slay', 'clay', 'play'],
+  fields: ['feels', 'field'],
+  laughing: ['loving', 'living'],
+  horse: ['force', 'house'],
+  wish: ['which', 'fish', 'wash'],
+  tidings: ['timings', 'tighten', 'tidy'],
+  kin: ['king', 'can', 'keen', 'kid'],
 };

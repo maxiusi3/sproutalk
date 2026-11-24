@@ -11,7 +11,7 @@ const asset = (key: string, file: string, usage: string, display: number): ArtAs
 export const XMAS_ART: Readonly<Record<string, ArtAsset>> = {
   'xmas-bg-town': asset('xmas-bg-town', 'art/xmas/bg-town.webp', '圣诞小镇全景与结算背景', 1024),
   'xmas-bg-tree': asset('xmas-bg-tree', 'art/xmas/bg-tree.webp', '101 关点亮圣诞树广场', 1024),
-  'xmas-bg-lanes': asset('xmas-bg-lanes', 'art/xmas/bg-lanes.webp', '103 关圣诞三路战场', 880),
+  'xmas-bg-defense': asset('xmas-bg-defense', 'art/xmas/bg-defense-path.webp', '103 关圣诞曲径音乐塔防战场', 1024),
   'xmas-bg-cottage': asset('xmas-bg-cottage', 'art/xmas/bg-cottage.webp', '104 关暖窗木屋庭院', 1024),
   'xmas-companion': asset('xmas-companion', 'art/xmas/companion.png', '圣诞跟读区伙伴', 90),
   'xmas-sleigh': asset('xmas-sleigh', 'art/xmas/sleigh.png', '圣诞老人与驯鹿雪橇', 155),

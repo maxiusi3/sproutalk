@@ -108,7 +108,7 @@ export class XmasSleighScene extends PromptScene {
     if (this.obstacleIndex !== this.sim.index) {
       this.spawnObstacle(this.sim.index, item);
     }
-    const bulletTime = state === 'listen';
+    const bulletTime = state === 'listen' && !item.sung;
     this.worldScale = bulletTime ? 0.12 : 1;
     this.sky.setSnowSpeed(bulletTime ? 0.12 : 1);
     this.focusBorder?.setVisible(bulletTime);
@@ -124,6 +124,12 @@ export class XmasSleighScene extends PromptScene {
 
     if (event.type === 'success') {
       hitStop(this, 85);
+      if (event.item.sung) {
+        gameAudio.playXmas('sleighBells');
+        burstSparkles(this, this.sleigh.x, this.sleigh.y, 0xffd84a, 18, 92);
+        this.tweens.add({ targets: this.sleigh, y: CRUISE_Y - 36, angle: -10, duration: 300, yoyo: true, ease: 'Sine.Out' });
+        return;
+      }
       const kind = event.item.obstacle;
       if (kind === 'high') {
         gameAudio.playXmas('whoosh');
@@ -185,6 +191,11 @@ export class XmasSleighScene extends PromptScene {
     this.obstacle?.destroy();
     this.obstacleIndex = index;
     this.obstacleWindow = undefined;
+    this.cueArrow = undefined;
+    if (item.sung) {
+      this.obstacle = undefined;
+      return;
+    }
 
     const parts: Phaser.GameObjects.GameObject[] = [];
     let y = 370;

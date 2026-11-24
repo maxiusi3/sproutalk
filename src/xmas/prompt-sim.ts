@@ -21,6 +21,7 @@ export interface PromptItem {
   demo: 'first' | 'always' | 'never';
   cue?: Cue;
   sung?: boolean;
+  trackKey?: string;
   stage?: number;
   options?: readonly PromptOption[];
   obstacle?: 'high' | 'low' | 'house';

@@ -2,11 +2,9 @@
 
 import Phaser from 'phaser';
 import { ART, artKeyForTower, artKeyForZombie } from '../art/manifest';
-import { xmasArtKeyForTower, xmasArtKeyForZombie } from '../art/xmas-manifest';
 import type { TowerKind, ZombieKind } from '../content/types';
 import { artImage } from './art';
 import { label } from './ui';
-import { xmasArtImage } from './xmas-art';
 
 const ZOMBIE_COLORS: Readonly<Record<string, number>> = {
   walker: 0x8fd16a,
@@ -35,17 +33,8 @@ export function towerColor(kind: TowerKind): number {
 export function drawZombie(scene: Phaser.Scene, kind: ZombieKind): Phaser.GameObjects.Container {
   const r = kind.id === 'big' ? 36 : 28;
   const art = artKeyForZombie(kind.id);
-  const xmasArt = !art ? xmasArtKeyForZombie(kind.id) : undefined;
-  const sprite = art
-    ? artImage(scene, art, ART[art].display)
-    : xmasArt
-      ? xmasArtImage(scene, xmasArt)
-      : undefined;
-  const body = sprite
-    ? [sprite]
-    : kind.emoji
-      ? [scene.add.text(0, 0, kind.emoji, { fontSize: `${kind.id === 'badsnowman' ? 62 : 52}px`, padding: { top: 4, bottom: 4 } }).setOrigin(0.5)]
-      : zombieGeometry(scene, kind, r);
+  const sprite = art ? artImage(scene, art, ART[art].display) : undefined;
+  const body = sprite ? [sprite] : zombieGeometry(scene, kind, r);
   // 帽子、触角与翅膀也计入轮廓，血条不能只按圆形身体的半径定位。
   const bounds = body.map((part) => part.getBounds());
   const top = Math.min(...bounds.map((part) => part.top));
@@ -112,19 +101,8 @@ export function drawTower(scene: Phaser.Scene, kind: TowerKind): Phaser.GameObje
   const color = towerColor(kind);
   const ink = 0x1b1b1b;
   const art = artKeyForTower(kind.id);
-  const xmasArt = !art ? xmasArtKeyForTower(kind.id) : undefined;
-  const sprite = art
-    ? artImage(scene, art, ART[art].display)
-    : xmasArt
-      ? xmasArtImage(scene, xmasArt)
-      : undefined;
+  const sprite = art ? artImage(scene, art, ART[art].display) : undefined;
   if (sprite) return scene.add.container(0, 0, [sprite]);
-  if (kind.emoji) {
-    return scene.add.container(0, 0, [
-      scene.add.circle(0, 0, 30, 0x1a3868, 0.85).setStrokeStyle(2, color, 0.8),
-      scene.add.text(0, 0, kind.emoji, { fontSize: '42px', padding: { top: 2, bottom: 2 } }).setOrigin(0.5),
-    ]);
-  }
   let parts: Phaser.GameObjects.GameObject[];
   switch (kind.id) {
     case 'star':

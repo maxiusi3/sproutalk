@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { hasSingingVoice, say, singXmasOrSay, speak, stopSpeaking } from '../../audio/tts';
+import { hasSingingVoice, say, speak, stopSpeaking } from '../../audio/tts';
 import { CATALOG } from '../../content/catalog';
 import { LEVELS } from '../../content/levels';
 import { displayWords, type Verdict } from '../../judge/judge';
@@ -8,7 +8,6 @@ import { KeyboardSpeechInput } from '../../speech/keyboard-input';
 import type { Heard } from '../../speech/speech-input';
 import { consent } from '../../privacy/consent';
 import { LocalRecorder, recordingSupport, type RecordedClip, type RecordingFailure, type RecordingResult } from '../../recording/recorder';
-import { XMAS_CATALOG, XMAS_TD_LEVELS } from '../../xmas/content';
 import { drawSceneProp, drawTower, drawZombie, setZombieHp, towerColor } from '../looks';
 import { openRecordingOptions, recordingButton, recordingFailureHint } from '../recording-ui';
 import { saveStars } from '../progress';
@@ -19,10 +18,6 @@ import { runTurns, waitForFeedback } from '../turn-loop';
 import { ART } from '../../art/manifest';
 import { preloadArt } from '../art';
 import { button, label, W } from '../ui';
-import { preloadXmasArt, xmasArtImage } from '../xmas-art';
-import { addXmasSky } from './xmas/sky';
-import { createXmasCompanion } from './xmas/ui-kit';
-import { burstSparkles, flyWithTrail } from './xmas/vfx';
 
 const FIELD_LEFT = 145;
 const FIELD_WIDTH = 820;
@@ -58,13 +53,12 @@ export class LevelScene extends Phaser.Scene {
   constructor() { super('level'); }
 
   preload(): void {
-    if (this.sim.level.theme === 'xmas') preloadXmasArt(this);
-    else preloadArt(this);
+    preloadArt(this);
   }
 
   init(data: { levelId: number }): void {
-    const level = [...LEVELS, ...XMAS_TD_LEVELS].find((item) => item.id === data.levelId) ?? LEVELS[0];
-    this.sim = new LevelSim(level, level.theme === 'xmas' ? XMAS_CATALOG : CATALOG);
+    const level = LEVELS.find((item) => item.id === data.levelId) ?? LEVELS[0];
+    this.sim = new LevelSim(level, CATALOG);
     this.finishing = false;
     this.paused = false;
     this.zombies = new Map();
@@ -85,11 +79,9 @@ export class LevelScene extends Phaser.Scene {
 
   create(): void {
     const { level } = this.sim;
-    const xmas = level.theme === 'xmas';
-    if (!xmas) metrics.levelStarted(level.id);
-    if (xmas) addXmasSky(this, { moon: false });
+    metrics.levelStarted(level.id);
     soundControl(this.recordingLifetime.signal);
-    button(this, 95, 42, xmas ? '← 小镇' : '← 选关', () => this.scene.start(xmas ? 'xmas-map' : 'levels'), { width: 150, height: 54, size: 22 });
+    button(this, 95, 42, '← 选关', () => this.scene.start('levels'), { width: 150, height: 54, size: 22 });
     label(this, 205, 24, `${level.id}  ${level.title}`, 30, '#ffffff', true);
     this.lives = label(this, W - 30, 28, '', 25, '#ffaaaa').setOrigin(1, 0);
     this.song = label(this, 32, 94, '', 23, '#ffd84a');
@@ -98,51 +90,33 @@ export class LevelScene extends Phaser.Scene {
     this.add.rectangle(756, 98, 236, 24, 0x443355).setOrigin(0);
     this.energy = this.add.rectangle(756, 98, 0, 24, 0xffd84a).setOrigin(0);
 
-    const artLoaded = xmas
-      ? this.textures.exists('xmas-bg-lanes')
-      : this.textures.exists(ART.battlefield.key);
+    const artLoaded = this.textures.exists(ART.battlefield.key);
     for (let lane = 0; lane < level.lanes; lane++) {
       const y = this.laneY(lane);
       // 有素材时让背景自己呈现三路；没有素材时才用纯色路带。
       if (!artLoaded) {
-        const laneColor = xmas ? (lane % 2 ? 0x264b78 : 0x2d588a) : (lane % 2 ? 0x315b49 : 0x396651);
-        this.add.rectangle(FIELD_LEFT - 30, y, FIELD_WIDTH + 60, LANE_HEIGHT - 6, laneColor).setOrigin(0, 0.5);
+        this.add.rectangle(FIELD_LEFT - 30, y, FIELD_WIDTH + 60, LANE_HEIGHT - 6, lane % 2 ? 0x315b49 : 0x396651).setOrigin(0, 0.5);
       }
       for (let slot = 0; slot < level.slots; slot++) {
-        const slotColor = xmas ? 0x173157 : 0x183d36;
-        const fillAlpha = artLoaded ? (xmas ? 0.08 : 0.14) : 0.6;
-        const strokeAlpha = artLoaded ? (xmas ? 0.28 : 0.2) : 0.25;
-        this.add.rectangle(this.fieldX(slot + 0.5), y, 72, 76, slotColor, fillAlpha).setStrokeStyle(2, 0xffffff, strokeAlpha);
+        const fillAlpha = artLoaded ? 0.14 : 0.6;
+        const strokeAlpha = artLoaded ? 0.2 : 0.25;
+        this.add.rectangle(this.fieldX(slot + 0.5), y, 72, 76, 0x183d36, fillAlpha).setStrokeStyle(2, 0xffffff, strokeAlpha);
       }
     }
-    if (xmas) {
-      const lanesBg = xmasArtImage(this, 'xmas-bg-lanes', 880);
-      if (lanesBg) {
-        lanesBg.setPosition(W / 2, this.laneY((level.lanes - 1) / 2))
-          .setDisplaySize(FIELD_WIDTH + 60, level.lanes * LANE_HEIGHT)
-          .setDepth(-10);
-      }
-      this.add.circle(80, 320, 48, 0xffd84a, 0.18).setDepth(1);
-      label(this, 78, 306, '🎄', 84).setOrigin(0.5).setDepth(2);
-      label(this, 96, 362, '🎁', 40).setOrigin(0.5).setDepth(2);
-      label(this, 64, 424, '圣诞树', 20, '#92f2a1', true).setOrigin(0.5).setStroke('#07122b', 4).setDepth(2);
-    } else {
-      this.drawBattlefield(level.lanes);
-      drawSceneProp(this, 'crystal').setPosition(88, 322);
-      label(this, 64, 424, '水晶', 20, '#b8f4ff').setOrigin(0.5);
-    }
-    this.add.rectangle(W / 2, 625, W - 32, 244, xmas ? 0x14254a : 0x302442)
-      .setStrokeStyle(2, xmas ? 0x6ea0eb : 0x78628c);
+    this.drawBattlefield(level.lanes);
+    drawSceneProp(this, 'crystal').setPosition(88, 322);
+    label(this, 64, 424, '水晶', 20, '#b8f4ff').setOrigin(0.5);
+    this.add.rectangle(W / 2, 625, W - 32, 244, 0x302442)
+      .setStrokeStyle(2, 0x78628c);
     // 伙伴用素材本身表示，不再重复一个文字标签。
-    if (xmas) createXmasCompanion(this, 60, 558, 86);
-    else drawSceneProp(this, 'companion').setPosition(58, 554);
+    drawSceneProp(this, 'companion').setPosition(58, 554);
     this.status = label(this, 125, 520, '', 24, '#e8e0fa');
-    label(this, W - 34, 565, xmas ? '圣诞歌旋律领唱示范' : '伙伴旋律领唱示范', 15, '#b4a8c8').setOrigin(1, 0);
+    label(this, W - 34, 565, '伙伴旋律领唱示范', 15, '#b4a8c8').setOrigin(1, 0);
 
     this.correction = this.add.container(0, 0, [
       this.add.rectangle(W / 2, 326, W, 348, 0x20182e, 0.8),
-      label(this, W / 2, 300, xmas ? '雪怪暂停了，跟伙伴慢慢说' : '僵尸暂停了，跟伙伴慢慢说', 34, '#ffd84a', true).setOrigin(0.5),
-      label(this, W / 2, 355, xmas ? '跟读命中后继续守护圣诞树' : '跟读命中后继续保护水晶', 24).setOrigin(0.5),
+      label(this, W / 2, 300, '僵尸暂停了，跟伙伴慢慢说', 34, '#ffd84a', true).setOrigin(0.5),
+      label(this, W / 2, 355, '跟读命中后继续保护水晶', 24).setOrigin(0.5),
     ]).setDepth(20).setVisible(false);
 
     if (inputMode === 'keys') {
@@ -232,7 +206,6 @@ export class LevelScene extends Phaser.Scene {
           }
         };
         if (hasSingingVoice(text)) return speak(text, { rate, signal, onWord });
-        if (sim.level.theme === 'xmas') return singXmasOrSay(text, { rate, signal, onWord });
         return say(text, { rate, signal, onWord });
       },
       wait: waitForFeedback,
@@ -363,7 +336,7 @@ export class LevelScene extends Phaser.Scene {
             this.words.forEach((word, idx) => word.setColor(idx === index ? '#ffd84a' : '#ffffff'));
           }
         };
-        await (hasSingingVoice(text) ? speak : this.sim.level.theme === 'xmas' ? singXmasOrSay : say)(text, {
+        await (hasSingingVoice(text) ? speak : say)(text, {
           rate: 0.85,
           signal: abort.signal,
           onWord,
@@ -401,41 +374,26 @@ export class LevelScene extends Phaser.Scene {
           .setDepth(1);
         this.zombieAuras.set(z.id, aura);
         if (z.kind.trait) {
-          const traitText = label(this, 0, 0, z.kind.trait, 13, '#ffe999', this.sim.level.theme === 'xmas').setOrigin(0.5, 0).setDepth(3);
-          if (this.sim.level.theme === 'xmas') traitText.setStroke('#07122b', 4);
+          const traitText = label(this, 0, 0, z.kind.trait, 13, '#ffe999').setOrigin(0.5, 0).setDepth(3);
           this.zombieTraits.set(z.id, traitText);
         }
       } else if (event.type === 'towerBuilt') {
-        if (this.sim.level.theme === 'xmas') gameAudio.playXmas('jingleChime', 1);
-        else gameAudio.play('towerBuilt');
+        gameAudio.play('towerBuilt');
         const tower = event.tower;
         const view = drawTower(this, tower.kind).setPosition(this.fieldX(tower.x), this.laneY(tower.lane));
         this.towers.set(tower.id, view);
         this.tweens.add({ targets: view, scale: { from: 0.2, to: 1 }, duration: 250, ease: 'Back.Out' });
-        if (this.sim.level.theme === 'xmas') burstSparkles(this, view.x, view.y, 0xffd84a, 10, 48);
       } else if (event.type === 'shot') {
         gameAudio.play('shot');
         const tx = this.fieldX(event.tower.x);
         const ty = this.laneY(event.tower.lane);
         const zx = this.fieldX(event.zombie.x);
         const zy = this.laneY(event.zombie.lane);
-        if (this.sim.level.theme === 'xmas') {
-          const glyph = event.tower.kind.id === 'bell' ? '🎵' : '🎁';
-          const proj = label(this, tx, ty, glyph, 24).setOrigin(0.5).setDepth(6);
-          flyWithTrail(this, proj, zx, zy, 180, towerColor(event.tower.kind), () => {
-            proj.destroy();
-            burstSparkles(this, zx, zy, 0x9cf0ff, 5, 24);
-          });
-        } else {
-          const flash = this.add.line(0, 0, tx, ty, zx, zy, towerColor(event.tower.kind)).setOrigin(0).setLineWidth(4);
-          this.tweens.add({ targets: flash, alpha: 0, duration: 160, onComplete: () => flash.destroy() });
-        }
+        const flash = this.add.line(0, 0, tx, ty, zx, zy, towerColor(event.tower.kind)).setOrigin(0).setLineWidth(4);
+        this.tweens.add({ targets: flash, alpha: 0, duration: 160, onComplete: () => flash.destroy() });
       } else if (event.type === 'zombieKilled' || event.type === 'crystalHit') {
         gameAudio.play(event.type);
         const view = this.zombies.get(event.zombie.id);
-        if (this.sim.level.theme === 'xmas' && event.type === 'zombieKilled' && view) {
-          burstSparkles(this, view.x, view.y, 0xffffff, 10, 44);
-        }
         view?.destroy();
         this.zombies.delete(event.zombie.id);
         this.zombieAuras.get(event.zombie.id)?.destroy();
@@ -450,7 +408,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private refresh(): void {
-    this.lives.setText(`${this.sim.level.theme === 'xmas' ? '圣诞树生命' : '水晶生命'} ${this.sim.lives}`);
+    this.lives.setText(`水晶生命 ${this.sim.lives}`);
     this.energy.setSize(236 * Math.min(1, this.sim.energy / this.sim.rules.towerCost), 24);
     this.correction.setVisible(this.sim.phase === 'correcting');
     const t = this.sim.time;
@@ -526,7 +484,7 @@ export class LevelScene extends Phaser.Scene {
     const data = { levelId: this.sim.level.id, won, stars: this.sim.stars };
     if (won) {
       saveStars(data.levelId, data.stars);
-      if (this.sim.level.theme !== 'xmas') metrics.levelCompleted(data.levelId);
+      metrics.levelCompleted(data.levelId);
     }
     const lifetime = this.recordingLifetime;
     const pending = this.recordingPending;

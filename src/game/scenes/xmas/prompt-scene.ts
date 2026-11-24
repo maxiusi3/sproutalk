@@ -21,7 +21,7 @@ import {
   type VoiceMeterControl,
   type XmasCompanionControl,
 } from './ui-kit';
-import { burstSparkles, flashVignette, floatPraise } from './vfx';
+import { burstSparkles, flashVignette, floatPraise, showStageBanner } from './vfx';
 
 interface WordPill {
   container: Phaser.GameObjects.Container;
@@ -54,6 +54,7 @@ export abstract class PromptScene extends Phaser.Scene {
   private recoveryOverlay?: Phaser.GameObjects.Container;
   private targetRevealed = true;
   private currentItemKey = '';
+  private finaleBannerShown = false;
 
   preload(): void {
     preloadXmasArt(this);
@@ -73,6 +74,7 @@ export abstract class PromptScene extends Phaser.Scene {
     this.recoveryOverlay = undefined;
     this.targetRevealed = true;
     this.currentItemKey = '';
+    this.finaleBannerShown = false;
   }
 
   create(): void {
@@ -209,6 +211,7 @@ export abstract class PromptScene extends Phaser.Scene {
       input: speechInput(),
       say: (text, lang, signal) => say(text, { lang, rate: 0.9, signal }),
       demo: (text, rate, sung, signal) => {
+        const currentItem = this.sim.current;
         const onWord = (charIndex: number) => {
           if (signal.aborted || !this.targetRevealed) return;
           const idx = displayWords(text.slice(0, charIndex)).length;
@@ -221,18 +224,22 @@ export abstract class PromptScene extends Phaser.Scene {
           });
         };
         if (sung && hasSingingVoice(text)) return speak(text, { rate, signal, onWord });
-        if (sung) return singXmasOrSay(text, { rate, signal, onWord });
+        if (sung) return singXmasOrSay(text, { trackKey: currentItem.trackKey, rate, signal, onWord });
         return say(text, { rate, signal, onWord });
       },
       wait: waitForFeedback,
       state: (state, item) => {
+        if (state === 'demo' && item.sung && this.sim.level.kind !== 'boss' && !this.finaleBannerShown) {
+          this.finaleBannerShown = true;
+          showStageBanner(this, '🎶 圣诞大合唱时间！', '跟着真人旋律齐声唱完这首圣诞歌 ✨');
+        }
         gameAudio.setDucked(inputMode === 'voice' && state === 'listen');
         const reveal = state === 'demo' || this.sim.phase === 'correcting' || item.demo !== 'never';
         this.showPrompt(item, reveal);
         if (state === 'listen' && this.targetRevealed) {
           this.resetWordPills();
         }
-        this.statusText.setText(this.statusMessage(state));
+        this.statusText.setText(this.statusMessage(state, item));
         this.correctionOverlay.setVisible(this.sim.phase === 'correcting');
         this.voiceMeter.setMode(state === 'demo' ? 'demo' : state === 'listen' ? 'listen' : 'idle');
         if (state === 'cue') this.companion.setMood('idle');
@@ -276,16 +283,18 @@ export abstract class PromptScene extends Phaser.Scene {
     });
   }
 
-  private statusMessage(state: 'cue' | 'demo' | 'listen' | 'feedback'): string {
+  private statusMessage(state: 'cue' | 'demo' | 'listen' | 'feedback', item: PromptItem): string {
     if (state === 'cue') {
       if (this.sim.level.kind === 'gifts') return '小朋友在说话… 👂';
       if (this.sim.level.kind === 'boss') return '雪怪王在喊… ❄️';
       return '请听提示 👂';
     }
     if (state === 'demo') {
+      if (item.sung) return this.sim.phase === 'correcting' ? '慢速合唱纠正中 🎶' : '伙伴真人领唱中 🎶';
       return this.sim.phase === 'correcting' ? '慢速纠正中 💡' : '伙伴示范中 👂';
     }
     if (state === 'listen') {
+      if (item.sung) return this.sim.phase === 'correcting' ? '慢速纠正 · 轮到你唱啦 🎤' : '轮到你唱啦 🎤';
       return this.sim.phase === 'correcting' ? '慢速纠正中 · 轮到你说啦 🎤' : '轮到你说啦 🎤';
     }
     return '';
