@@ -7,6 +7,6 @@ export default defineConfig({
   // 麦克风只在 HTTPS 下可用；自签名证书足够在局域网里用 iPad 测试。
   plugins: [basicSsl()],
   server: { host: true },
-  build: { rollupOptions: { input: { spike: 'spike/index.html' } } },
+  build: { rollupOptions: { input: 'index.html' } },
   test: { include: ['src/**/*.test.ts'] },
 });

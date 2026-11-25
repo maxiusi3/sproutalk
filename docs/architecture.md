@@ -1,40 +1,57 @@
 # 技术架构
 
-选型理由见 `docs/adr/0001-web-first-with-phaser.md` 和 `docs/adr/0002-browser-speech-first-behind-seam.md`。
+选型理由见 [`docs/adr/0001-web-first-with-phaser.md`](./adr/0001-web-first-with-phaser.md)、[`0002`](./adr/0002-browser-speech-first-behind-seam.md)、[`0003`](./adr/0003-understand-meaning-not-match-target.md) 与 [`0004`](./adr/0004-rule-based-scene-grammar-before-llm.md)。
 
 ## 技术栈
 
-- Phaser 3 + TypeScript，用 Vite 构建。
-- 测试：纯逻辑用 Vitest，浏览器端到端用 Playwright（配合假语音输入）。
-- 部署：静态网页，必须走 HTTPS，因为浏览器只在安全上下文里开放麦克风。托管在哪里还没定，见 `.scratch/hosting/`。
-- 后端：只有排行榜和统计埋点需要后端，跟托管一起选型。
-- 阶段 3 用 Capacitor 把网页打包成 iOS App。
+- **渲染与运行时**：Phaser 3 + TypeScript，用 Vite 构建（阶段 0 仅保留占位入口，阶段 1 真人扮演原型起引入 Phaser）。
+- **测试**：纯逻辑与语料回归测试用 Vitest；浏览器端到端用 Playwright（配合 `TypedSpeechInput` 打字输入，无需麦克风）。
+- **部署**：静态网页，必须走 HTTPS（自签名证书供局域网 iPad 测试，生产需正式 HTTPS），因为浏览器只在安全上下文里开放麦克风。托管方案见 `.scratch/hosting/`。
+- **后端**：第一版仅聚合统计埋点需要极简后端，原始录音与识别文字均不上传。
+- **原生包装**：阶段 6 用 Capacitor 把网页打包成 iOS App。
 
-## 模块
+## 端到端数据流水线
 
-游戏规则全部放在**判定**和**关卡模拟**两个模块里，这两个模块不依赖 Phaser，也不依赖浏览器，可以直接用单元测试验证。Phaser 场景只负责显示画面和转发输入。
+```mermaid
+flowchart LR
+  S["src/speech/\nSpeechInput (Browser / Typed)"] -->|"alternatives"| L["src/language/\nnormalize → lexicon → understand"]
+  C["src/content/\n委托配置 + SceneGrammar"] --> L
+  L -->|"Understanding"| D["src/dialogue/\n追问 / 复述 / 提示阶梯"]
+  D -->|"Intent + Slots"| Q["src/quests/\n四种委托纯规则 + 话芽结算"]
+  Q -->|"ViewState / Events"| G["src/game/\nPhaser 场景（仅渲染与交互）"]
+  G -->|"录制"| SH["src/share/\nCanvas+音频录屏"]
+  D -->|"聚合指标"| T["src/telemetry/\n本地学习统计 + 聚合上报"]
+```
 
-- **语音输入**：游戏获取判定结果的唯一接口。调用方给出目标（一个歌句或一组指令），拿回判定结果和识别出来的文字。已有和计划中的实现：
-  - 浏览器语音识别：第一版使用。
-  - 键盘假输入：开发和测试时使用，按键直接产生"命中、部分命中、说错、沉默"中的一种结果。
-  - 云端发音评测：阶段 2 加入。
-  - Capacitor 原生识别：阶段 3 加入，供离线时使用。
-- **判定**：一个纯函数，输入目标文字和识别出来的文字，输出判定结果以及命中了哪些词。在这里完成文字归一化：大小写、标点、数字与英文数词互转、缩写、常见的误识别（比如 star 被识别成 stuck）。
-- **关卡模拟**：用纯 TypeScript 描述的关卡状态，包括僵尸、防御塔、能量、水晶生命和波次。每一帧接收"时间流逝"和"判定结果"这两类事件，算出下一个状态。
-- **内容数据**：儿歌数据（歌句文字、示范音频、时间轴）和关卡数据（用哪几首儿歌、波次、僵尸种类、各项数值），都以数据文件的形式保存，不写死在代码里。
-- **场景**：Phaser 场景，读取关卡模拟的状态来画画面、放声音。
-- **录屏分享**、**埋点**、**排行榜客户端**：都是独立的小模块，出了问题不影响游戏本身运行。
+## 模块划分
+
+游戏规则、语言理解与对话管理全部放在不依赖 Phaser 和浏览器的纯 TypeScript 模块里，可以直接用 Vitest 单元测试与语料回归测试验证；Phaser 场景只负责显示画面、播放语音/动画和转发输入。
+
+- **`src/speech/`**：语音输入唯一边界（`SpeechInput`）。传入当前场景词库提示 `ListenHints`，返回 N-best 候选文本 `Heard`。
+  - `browser-recognition.ts` / `browser-input.ts`：第一版使用 iPad Safari `webkitSpeechRecognition`。
+  - `typed-input.ts`：阶段 1 真人扮演原型（大人代打字）与自动化测试使用。
+  - 未来扩展：浏览器离线 WASM 识别（sherpa-onnx / Vosk）、Capacitor 原生识别。
+- **`src/language/`**：纯规则语义理解。
+  - `normalize.ts`：分词、大小写与撇号统一、数字 0–100 与序数转换、≥4 字母编辑距离 1 容错。
+  - `lexicon.ts`：按 [`docs/lexicon.md`](./lexicon.md) 实现标准词库、同义词、多词短语与儿童误识别映射。
+  - `understand.ts`：按 [`docs/scene-grammar.md`](./scene-grammar.md) 实现去口语填充、概念标注、句式线索与场景先验打分、词槽绑定、否定作用域与输出 `Understanding`。
+- **`src/dialogue/`**：回合制对话状态机。处理 `understood` / `partial` / `unknown` / `silence` 四种结果：合并追问补充的词槽、生成居民**复述**、驱动三级**提示阶梯**。
+- **`src/quests/`**：四种小游戏类型（失物招领、魔法小卖部、猜猜我是谁、帮帮忙）与大委托的纯规则，包含信息差校验、物品×需求合适性判断、搞笑误会分支、话芽与星级结算。
+- **`src/content/`**：各区域委托数据、候选物体、提示阶梯与 `SceneGrammar` 定义，以结构化数据保存，不写死在场景代码里。
+- **`src/game/`**：Phaser 场景，仅负责渲染居民、伙伴、话芽复苏表现、对话气泡、TTS 示范朗读及界面交互。
+- **`src/share/`**：`recorder.ts` 等录屏与分享封装，独立模块，不可用时降级引导使用 iPad 系统录屏。
+- **`src/telemetry/`**：本地记录理解率、平均句长、提示依赖与自创组合（供家长端中文展示），对外仅上报匿名聚合数字。
+- **`corpus/`**：按小游戏类型存放 `.jsonl` 语料，作为每次改动后的自动化回归门禁。
 
 ## 开发方式
 
-- 每个功能先在 `.scratch/<feature>/` 里写好 issue，再动手开发。
-- 默认使用键盘假输入。这样 AI 和自动化测试不需要开口，就能把整个关卡从头跑到尾。
-- 真实的语音效果只能在 iPad 实机上验证，验证结果记在对应 issue 的目录里。
+- 每个功能先在 `.scratch/<feature>/` 下建好 issue，再动手开发。
+- 开发和自动化测试默认使用 `TypedSpeechInput`，不依赖开口即可跑通完整委托。
+- 真实的儿童语音识别与录音效果必须在 iPad Safari 实机验证，结果记录在 `.scratch/speech-spike/`。
 
 ## 待技术验证的风险
 
-- Chrome 的语音识别依赖 Google 的服务器，预计在中国大陆用不了，所以第一版只支持 iPad Safari。
-- 微信内置浏览器是否支持语音识别还未知，第一版用引导页让用户转到 Safari 打开。
-- 唱歌比说话更难识别，而且扬声器放出的声音会被麦克风收进去。
-- 在 iOS 上开麦时，游戏的音量可能被压低，或者改从听筒播放。
-- 如果 Safari 的语音识别用不了，有两个备选方案，都还要调研：一是在浏览器里离线识别（比如 Vosk 的 WebAssembly 版本，可以把识别词表限定在歌词范围内）；二是提前接入云端识别。
+- **儿童开放式语音识别准确率**：Web Speech API 对 6–10 岁中国儿童短句与裸词组的 N-best 召回率尚未实测；若误识别率过高，需在 `SpeechInput` 后切换为限定当前场景词表的 WASM 离线识别（sherpa-onnx / Vosk，见 `docs/research/browser-speech-and-recording.md`）。
+- **中国大陆网络环境**：Chrome Web Speech 依赖 Google 服务在大陆预计不可用；第一版专注 iPad Safari（Apple 听写服务），需实测大陆家庭网络下的响应延迟与稳定性。
+- **微信内置浏览器**：微信 WebView 通常限制麦克风或不支持 `webkitSpeechRecognition`，第一版需通过引导页提示家长改用 Safari 打开。
+- **iOS 开麦音量压低 / 听筒路由**：开启麦克风时 iOS 可能自动压低媒体音量或把音频路由到听筒，需在 `.scratch/speech-spike/` 中结合 TTS 和音效实测。

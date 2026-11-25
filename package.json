@@ -1,11 +1,11 @@
 {
-  "name": "justalk",
+  "name": "sproutalk",
   "private": true,
   "type": "module",
   "scripts": {
-    "spike": "vite --open /spike/",
-    "build": "tsc && vite build",
-    "typecheck": "tsc",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {

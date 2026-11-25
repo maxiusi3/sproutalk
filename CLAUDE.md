@@ -1,13 +1,15 @@
-# Justalk
+# 话芽镇（Sproutalk）
 
-一款让孩子在 iPad 上通过游戏"用会"英语的产品。开发者完全依靠 AI 写代码。
+一款让 6–10 岁玩家在 iPad 上通过**说英语与居民交流**来解决问题的网页游戏。开发者完全依靠 AI 写代码。
 
-- `HANDOFF.md`：**项目全面审计与开发交接文档（接手 Agent 请第一个读）**，包含精确断点诊断、代码状态与下一步行动步骤。
-- `docs/product.md`：产品设计，包括所有已定决策、第一版范围和阶段路线。做任何功能前先读相关章节。
-- `docs/architecture.md`：技术栈、模块边界、语音输入接口和测试方式。写代码前先读。
-- `docs/compliance.md`：上线合规、游戏版号、未成年人隐私保护、儿歌公有领域版权核查与商标冲突审计。
-- `docs/learning-design.md` & `docs/playtest-plan.md`：教学设计风险调优、新课标对标与四轮儿童试玩方案。
-- `docs/market/`：市场调研（`market-research.md`）、竞品分析（`competitors.md`）与市场进入策略（`go-to-market.md`）。
+- `HANDOFF.md`：**项目现状与交接文档（接手 Agent 请第一个读）**，包含代码架构现状、核心铁律与下一步行动顺序。
+- `GLOSSARY.md`：**领域词汇表（硬约束）**，代码标识符、文档、UI 文案与 Issue 必须严格遵守。
+- `docs/product.md`：产品主张、五条设计铁律、四种小游戏类型、阶段路线与第一版范围。
+- `docs/scene-grammar.md` & `docs/lexicon.md`：第一版规则式语言理解引擎的完整场景语法规格与 400+ 标准词库。
+- `docs/architecture.md`：技术栈、端到端流水线、模块边界与测试方式。写代码前先读。
+- `docs/compliance.md`：上线合规、游戏版号、未成年人隐私保护与品牌商标核查。
+- `docs/learning-design.md` & `docs/playtest-plan.md`：教学理论基础、新课标对标与阶段 1 真人扮演试玩方案。
+- `docs/research/`：语音识别与评测技术调研。
 - 规划只按阶段和依赖排序。开发全靠 AI，工期不是约束。
 
 ## Agent skills
