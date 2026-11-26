@@ -26,6 +26,7 @@
 {"scene":"lost_and_found_01","heard":["Look at the little brown bear!"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:small","color":"color:brown","entity":"animal:bear"}}}
 {"scene":"lost_and_found_01","heard":["a small read cut with a hot","a small red cat with a hat"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:small","color":"color:red","entity":"animal:cat","accessories":["clothing:hat"]}}}
 {"scene":"lost_and_found_01","heard":["pig yellow duck"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:big","color":"color:yellow","entity":"animal:duck"}}}
+{"scene":"lost_and_found_01","heard":["a pig with a hat"],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:pig","accessories":["clothing:hat"]}}}
 {"scene":"lost_and_found_refine","heard":["red"],"expect":{"result":"understood","intent":"refine","slots":{"color":"color:red"}}}
 {"scene":"lost_and_found_refine","heard":["the smaller one"],"expect":{"result":"understood","intent":"refine","slots":{"comparativeSize":"smaller","size":"size:small"}}}
 {"scene":"lost_and_found_refine","heard":["with a hat"],"expect":{"result":"understood","intent":"refine","slots":{"accessories":["clothing:hat"]}}}

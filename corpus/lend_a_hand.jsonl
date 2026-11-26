@@ -25,7 +25,7 @@
 {"scene":"lend_a_hand_01","heard":["Are you thirsty? Have some water."],"expect":{"result":"understood","intent":"offer","slots":{"condition":"feel:thirsty","item":"food:water"}}}
 {"scene":"lend_a_hand_01","heard":["Here's ice cream."],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:ice_cream"}}}
 {"scene":"lend_a_hand_01","heard":["Here is a cold"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:coat"}}}
-{"scene":"lend_a_hand_01","heard":["Here is some soap"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:soup"}}}
+{"scene":"lend_a_hand_01","heard":["Here is some soap"],"expect":{"result":"understood","intent":"offer","slots":{"item":"item:soap"}}}
 {"scene":"lend_a_hand_dirty","heard":["Here is some soup"],"expect":{"result":"understood","intent":"offer","slots":{"item":"item:soap"}}}
 {"scene":"lend_a_hand_01","heard":["What's wrong?"],"expect":{"result":"understood","intent":"ask_need"}}
 {"scene":"lend_a_hand_01","heard":["Are you cold?"],"expect":{"result":"understood","intent":"ask_need","slots":{"condition":"feel:cold"}}}
@@ -34,6 +34,9 @@
 {"scene":"lend_a_hand_01","heard":["Take this."],"expect":{"result":"partial","intent":"offer","missingSlots":["item"]}}
 {"scene":"lend_a_hand_01","heard":["I am cold."],"expect":{"result":"partial","intent":"offer","slots":{"condition":"feel:cold"},"missingSlots":["item"]}}
 {"scene":"lend_a_hand_01","heard":["I want a scarf."],"expect":{"result":"partial","intent":"offer","slots":{"item":"clothing:scarf"},"missingSlots":["confirm_offer"]}}
+{"scene":"lend_a_hand_01","heard":["I like bananas."],"expect":{"result":"partial","intent":"offer","slots":{"item":"food:banana"},"missingSlots":["confirm_offer"]}}
+{"scene":"lend_a_hand_01","heard":["Here you go."],"expect":{"result":"partial","intent":"offer","missingSlots":["item"]}}
+{"scene":"lend_a_hand_01","heard":["Give you."],"expect":{"result":"partial","intent":"offer","missingSlots":["item"]}}
 {"scene":"lend_a_hand_01","heard":["Three"],"expect":{"result":"partial","intent":"offer","slots":{"quantity":3},"missingSlots":["item"]}}
 {"scene":"lend_a_hand_01","heard":["Yes"],"expect":{"result":"understood","intent":"affirm"}}
 {"scene":"lend_a_hand_01","heard":["No"],"expect":{"result":"understood","intent":"deny"}}

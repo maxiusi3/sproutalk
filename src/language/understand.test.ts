@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { findUnknownLexiconIds } from './corpus-runner';
 import type { SceneGrammar } from './types';
 import { understand } from './understand';
 
@@ -29,7 +30,7 @@ const MAGIC_SHOP_SCENE: SceneGrammar = {
   expectedIntents: ['request', 'modify_request', 'cancel_request'],
   vocabulary: [
     'food:apple', 'food:banana', 'food:pear', 'food:egg', 'food:milk', 'food:water', 'food:carrot',
-    'number:1', 'number:2', 'number:3', 'number:4', 'number:5', 'number:21',
+    'number:1', 'number:2', 'number:3', 'number:4', 'number:5', 'number:20',
   ],
   hints: {
     visualCueId: 'cue_three_apples',
@@ -72,6 +73,12 @@ const LEND_A_HAND_SCENE: SceneGrammar = {
 };
 
 describe('understand pipeline mechanics', () => {
+  it('references only valid lexicon IDs in test scenes', () => {
+    expect(
+      findUnknownLexiconIds([LOST_AND_FOUND_SCENE, MAGIC_SHOP_SCENE, WHO_AM_I_SCENE, LEND_A_HAND_SCENE]),
+    ).toEqual([]);
+  });
+
   it('handles silence across empty, whitespace, or punctuation-only alternatives', () => {
     expect(understand([], LOST_AND_FOUND_SCENE).result).toBe('silence');
     expect(understand([{ transcript: '  ?! ', confidence: 0.9 }], LOST_AND_FOUND_SCENE).result).toBe('silence');
@@ -139,7 +146,10 @@ describe('understand pipeline mechanics', () => {
     expect(offerCoat.result).toBe('understood');
     expect(offerCoat.slots).toMatchObject({ item: 'clothing:coat' });
 
-    // "soup" vs "soap" 根据需求消歧
+    // "soup" vs "soap" 根据需求消歧：冷场景中背包里有肥皂时保留真实词 item:soap（触发误会）；脏场景里没有汤时才把误听 soup 消歧为 soap
+    const keepSoap = understand([{ transcript: 'Here is some soap', confidence: 0.9 }], LEND_A_HAND_SCENE);
+    expect(keepSoap.slots).toMatchObject({ item: 'item:soap' });
+
     const dirtyScene: SceneGrammar = {
       ...LEND_A_HAND_SCENE,
       vocabulary: ['item:soap', 'feel:dirty'],
@@ -176,6 +186,16 @@ describe('understand pipeline mechanics', () => {
     );
     expect(novel.result).toBe('understood');
     expect(novel.novelCombination).toBe(true);
+
+    // 单个概念不算“自创组合”
+    const refineScene: SceneGrammar = {
+      ...LOST_AND_FOUND_SCENE,
+      expectedIntents: ['refine'],
+      hints: { visualCueId: 'cue_color', keywords: ['red'], modelSentence: 'It is red.' },
+    };
+    const singleWord = understand([{ transcript: 'blue', confidence: 1 }], refineScene);
+    expect(singleWord.result).toBe('understood');
+    expect(singleWord.novelCombination).toBe(false);
   });
 
   it('detects Chinese and pinyin input as non_english without penalizing', () => {

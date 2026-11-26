@@ -25,7 +25,7 @@
 - [`src/speech/browser-recognition.ts`](./src/speech/browser-recognition.ts)：原样保留 Web Speech N-best 多候选识别封装。
 - [`src/speech/speech-input.ts`](./src/speech/speech-input.ts) & [`browser-input.ts`](./src/speech/browser-input.ts)：已改造为基于 `ListenHints` 返回候选文本列表 `Heard`。
 - [`src/speech/typed-input.ts`](./src/speech/typed-input.ts)：新实现的打字输入适配器（含单元测试），供自动化测试与阶段 1 真人扮演原型使用。
-- [`src/language/`](./src/language/)：已完成 `normalize.ts`（0–100 数词、子句切分、编辑距离容错）、`types.ts`、403 概念词库（`lexicon-data.ts` + `lexicon.ts`）、规则式场景语法理解引擎（`understand.ts`）及 `corpus-runner.ts`，配 190 条初始语料回归测试（[`corpus/`](./corpus/)）。
+- [`src/language/`](./src/language/)：已完成拆分后的纯 TS 语言引擎，包括 `normalize.ts`（0–100 数词、子句切分、编辑距离容错）、`types.ts`、`constants.ts`、403 概念词库（`lexicon-data.ts` + `lexicon.ts`）、词库标注与精确词优先消歧（`tagging.ts`）、五类意图评估器（`intents/universal.ts`、`intents/describe.ts`、`intents/request.ts`、`intents/question.ts`、`intents/offer.ts`、`intents/types.ts`）、入口协调与自创组合判断（`understand.ts`）以及 `corpus-runner.ts`（含概念 ID 合法性校验），配 **196 条**语料回归测试（[`corpus/`](./corpus/)）。
 - [`src/audio/tts.ts`](./src/audio/tts.ts) & [`src/share/recorder.ts`](./src/share/recorder.ts)：原样保留朗读与录屏能力。
 - 根目录 [`index.html`](./index.html) 与 [`src/main.ts`](./src/main.ts)：当前为最小占位入口（暂未引入 Phaser）。
 

@@ -4,7 +4,7 @@ import lostAndFoundRaw from '../../corpus/lost_and_found.jsonl?raw';
 import magicShopRaw from '../../corpus/magic_shop.jsonl?raw';
 import universalRaw from '../../corpus/universal.jsonl?raw';
 import whoAmIRaw from '../../corpus/who_am_i.jsonl?raw';
-import { parseCorpusJsonl, runCorpusSuite } from './corpus-runner';
+import { findUnknownLexiconIds, parseCorpusJsonl, runCorpusSuite } from './corpus-runner';
 import type { SceneGrammar } from './types';
 
 const SCENES: Record<string, SceneGrammar> = {
@@ -51,7 +51,7 @@ const SCENES: Record<string, SceneGrammar> = {
       'food:apple', 'food:banana', 'food:pear', 'food:carrot', 'food:egg', 'food:milk',
       'food:water', 'food:strawberry', 'food:mushroom', 'food:cake', 'food:bread',
       'food:pumpkin', 'animal:fish',
-      'number:1', 'number:2', 'number:3', 'number:4', 'number:5', 'number:21',
+      'number:1', 'number:2', 'number:3', 'number:4', 'number:5', 'number:20',
     ],
     hints: {
       visualCueId: 'cue_three_apples',
@@ -79,7 +79,7 @@ const SCENES: Record<string, SceneGrammar> = {
       'color:green', 'color:black', 'color:white', 'color:yellow', 'size:big',
       'ability:fly', 'ability:swim', 'ability:climb', 'ability:sing',
       'feat:wings', 'feat:big_ears', 'feat:four_legs', 'feat:spots', 'feat:tail',
-      'food:carrot', 'food:banana', 'food:fish', 'nature:water_place', 'nature:tree',
+      'food:carrot', 'food:banana', 'animal:fish', 'nature:water_place', 'nature:tree',
       'clothing:hat',
     ],
     hints: {
@@ -95,7 +95,7 @@ const SCENES: Record<string, SceneGrammar> = {
     vocabulary: [
       'feel:cold', 'feel:thirsty', 'feel:hungry',
       'clothing:scarf', 'clothing:coat', 'clothing:sweater', 'clothing:umbrella',
-      'item:blanket', 'item:key', 'item:flashlight',
+      'item:blanket', 'item:key', 'item:flashlight', 'item:soap',
       'food:cookie', 'food:water', 'food:tea', 'food:juice', 'food:banana', 'food:ice_cream', 'food:soup',
     ],
     appropriateness: [{ need: 'cold', requiredTrait: 'warmth' }],
@@ -140,6 +140,11 @@ const SUITES = [
 ] as const;
 
 describe('corpus regression suite', () => {
+  it('all scene vocabularies and corpus slot IDs exist in DEFAULT_LEXICON', () => {
+    const allEntries = SUITES.flatMap((suite) => parseCorpusJsonl(suite.raw));
+    expect(findUnknownLexiconIds(SCENES, allEntries)).toEqual([]);
+  });
+
   for (const suite of SUITES) {
     it(`passes 100% of ${suite.name}.jsonl (>= ${suite.minEntries} entries)`, () => {
       const entries = parseCorpusJsonl(suite.raw);

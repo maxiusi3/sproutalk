@@ -10,7 +10,8 @@
 {"scene":"who_am_i_01","heard":["It have wings?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_have","features":["feat:wings"]}}}
 {"scene":"who_am_i_01","heard":["Does it like carrots?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:carrot"}}}
 {"scene":"who_am_i_01","heard":["Does it eat bananas?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:banana"}}}
-{"scene":"who_am_i_01","heard":["Does it like fish?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:fish"}}}
+{"scene":"who_am_i_01","heard":["Does it like fish?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"animal:fish"}}}
+{"scene":"who_am_i_01","heard":["Does it eat fish?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"animal:fish"}}}
 {"scene":"who_am_i_01","heard":["Does it live in water?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_live","habitat":"nature:water_place"}}}
 {"scene":"who_am_i_01","heard":["Does it live in trees?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_live","habitat":"nature:tree"}}}
 {"scene":"who_am_i_01","heard":["Is it in the water?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_live","habitat":"nature:water_place"}}}

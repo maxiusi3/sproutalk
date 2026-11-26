@@ -1,6 +1,6 @@
 // 语料回归测试运行器：解析 corpus/*.jsonl 并校验场景语法理解引擎输出。
 
-import { DEFAULT_LEXICON } from './lexicon';
+import { createLexiconIndex, DEFAULT_LEXICON, type LexiconIndex } from './lexicon';
 import type { IntentId, Lexicon, SceneGrammar, Understander, Understanding, UnderstandingResult } from './types';
 import { RuleBasedUnderstander } from './understand';
 
@@ -142,4 +142,47 @@ export function runCorpusSuite(
     passed: entries.length - failures.length,
     failures,
   };
+}
+
+function collectConceptStrings(value: unknown, out: string[]): void {
+  if (typeof value === 'string') {
+    if (/^[a-z_]+:[a-z0-9_]+$/.test(value)) {
+      out.push(value);
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectConceptStrings(item, out);
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const v of Object.values(value as Record<string, unknown>)) {
+      collectConceptStrings(v, out);
+    }
+  }
+}
+
+/** 收集场景定义（vocabulary、selectedItem、candidates）及语料期望词槽中引用的全部概念 ID，校验其在词库中是否存在。 */
+export function findUnknownLexiconIds(
+  scenes: Readonly<Record<string, SceneGrammar>> | readonly SceneGrammar[],
+  entries: readonly CorpusEntry[] = [],
+  index: LexiconIndex = createLexiconIndex(DEFAULT_LEXICON),
+): string[] {
+  const ids: string[] = [];
+  const sceneList = Array.isArray(scenes) ? scenes : Object.values(scenes);
+
+  for (const scene of sceneList) {
+    ids.push(...scene.vocabulary);
+    if (scene.selectedItem) ids.push(scene.selectedItem);
+    for (const cand of scene.candidates ?? []) {
+      collectConceptStrings(cand, ids);
+    }
+  }
+  for (const entry of entries) {
+    if (entry.expect.slots) {
+      collectConceptStrings(entry.expect.slots, ids);
+    }
+  }
+
+  return [...new Set(ids)].filter((id) => !index.get(id));
 }

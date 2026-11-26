@@ -325,7 +325,7 @@ $$\text{IntentScore} = \text{PatternScore} + \text{SlotFitScore} + \text{ScenePr
 #### 物品属性 × 居民需求「合适性」规则表（解决 vs 误会剧情）
 | 居民需求（状态） | 满足条件（合适物品属性） | 合适物品示例 | 不合适物品触发的**搞笑误会**示例 |
 |---|---|---|---|
-| `cold`（冷） | `warmth: true`（保暖衣物/热饮热食） | `scarf`, `coat`, `sweater`, `blanket`, `gloves`, `hot_soup`, `tea` | 给 `ice_cream` / `fan` → 居民吃了一口浑身发抖打个大喷嚏，帽子飞起来，同时复述：`"Brrr! Ice cream is cold! I need something warm!"` |
+| `cold`（冷） | `warmth: true`（保暖衣物/热饮热食） | `scarf`, `coat`, `sweater`, `blanket`, `gloves`, `hot_soup`, `tea` | 给 `ice_cream` / `fan`（或背包中有肥皂时对怕冷居民说 `soap`）→ 居民吃了一口浑身发抖打个大喷嚏或吹出泡泡，帽子飞起来，同时复述：`"Brrr! Ice cream is cold! I need something warm!"` / `"Oops! Soap is not warm!"` |
 | `hot`（热） | `cooling: true`（降温/冷饮） | `fan`, `ice_cream`, `cold_water`, `juice`, `hat`（遮阳） | 给 `coat` / `blanket` → 居民热得冒出卡通蒸汽，复述：`"Whoa, a thick coat?! I'm even hotter now!"` |
 | `hungry`（饿） | `edible: true` | `apple`, `bread`, `sandwich`, `cake`, `banana`, `soup`, `cookies` | 给 `stone` / `shoe` / `soap` → 居民咬不动或吹出泡泡，复述：`"Oops! A shoe is not food!"` |
 | `thirsty`（渴） | `drinkable: true` | `water`, `juice`, `milk`, `tea`, `lemonade` | 给 `bread` / `crackers` → 居民越吃越渴咳嗽吐舌头，复述：`"Cough! Bread is so dry! I need something to drink!"` |
@@ -500,8 +500,11 @@ export interface HintLadder {
 
 ### 8.2 上下文消歧规则（Contextual Disambiguation）
 同一个误识别词在不同委托可能指向不同真词，规则如下：
-1. **场景白名单优先**：若某误识别词同时对应"当前场景可出现概念 A"和"当前场景绝不会出现的概念 B"，直接屏蔽 B、保留 A。
-   - 例：在小卖部说 `"tree apples"`，`tree` 在小卖部 `vocabulary` 中无对应植物概念，仅作为 `num:3` 的别名命中，直接消歧为 `"three apples"`；而在室外寻物/猜动物描述 `"Does it live in a tree?"` 中，`tree` 属于场景 `habitat:tree`，优先按本义保留。
+0. **精确词优先原则（Layered Exact-Match Priority）**：候选先分两层——主层（`exact` / `synonym`）与别名层（`alias`）。**玩家说出的真实英文词必须优先保留**，才能忠实触发剧情**误会**与**复述**；别名只用来修正识别器对未命中词或明确句法错位的误听。仅当存在主层匹配且某个别名的上下文分高于主层，同时满足以下任一覆盖条件时，才允许别名替换主层：
+   - **条件 A（场景白名单）**：主层概念不在当前 `vocabulary` 中而别名概念在 `vocabulary` 中，且不属于“主层是修饰词（`color`/`size`/`shape`/`number`/`quantifier`）并紧跟名词或形容词链”的情况（防止 `"Two red apples"` 里的 `red` 被改写成 `bread`）。例：脏手场景（含 `soap` 无 `soup`）里误识别的 `"soup"` 覆盖为 `item:soap`；但在背包同时有 `soap` 的怕冷场景里，说 `"Here is some soap"` 保留 `item:soap` 以触发误会。
+   - **条件 B1（名词槽）**：前一个词是冠词/指示词（`a`/`an`/`the`/`this`/`that`/`some`/`my`/`your`/`heres`）、后续无名词或形容词、主层属于非名词词类（`feeling`/`polite`/`preposition`/`ability`/`shape`）而别名属于具体名词类（`food`/`clothing`/`toy_school`/`home_item`/`animal`）。例：`"Here is a cold"` → `clothing:coat`，而 `"A cute little pink pig"` 因后接形容词链保留 `shape:cute`。
+   - **条件 B2（修饰槽）**：紧跟可数名词或颜色/大小形容词前、主层属于名词或介词而别名属于 `{number, size}`。例：`"for apples"` → `4`、`"tree apple"` → `3`、`"pig yellow duck"` → `size:big`。
+1. **场景白名单内部消歧**：若某词在主层内部对应多个同义或同形词（如 `orange` 颜色 vs 水果、`water` 饮品 vs 地点），优先保留在当前 `vocabulary` 中出现的概念。
 2. **位置句法约束**：
    - 在可数名词紧前方的 `for` / `to` / `tree` / `ate` / `fine`，当数量槽为空时优先视作数词 `four` / `two` / `three` / `eight` / `five`（如 `"for apples"` → `"four apples"`，`"to cats"` → `"two cats"`）。
    - 在 `coat` vs `cold` 冲突时：跟在 `I'm` / `You are` / `feel` 后时消歧为 `cold`，跟在 `a` / `wear` / `here's a` / `take this` 后时消歧为 `coat`。

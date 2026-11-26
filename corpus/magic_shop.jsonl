@@ -25,6 +25,7 @@
 {"scene":"magic_shop_01","heard":["tree apple please"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:apple","quantity":3}]}}}
 {"scene":"magic_shop_01","heard":["for apples"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:apple","quantity":4}]}}}
 {"scene":"magic_shop_01","heard":["to bananas please"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:banana","quantity":2}]}}}
+{"scene":"magic_shop_01","heard":["two bear please"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:pear","quantity":2}]}}}
 {"scene":"magic_shop_01","heard":["One more, please."],"expect":{"result":"understood","intent":"modify_request","slots":{"delta":1}}}
 {"scene":"magic_shop_01","heard":["Two more apples."],"expect":{"result":"understood","intent":"modify_request","slots":{"delta":2,"item":"food:apple"}}}
 {"scene":"magic_shop_01","heard":["Another one."],"expect":{"result":"understood","intent":"modify_request","slots":{"delta":1}}}
