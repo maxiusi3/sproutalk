@@ -1,0 +1,42 @@
+{"scene":"who_am_i_01","heard":["Is it green?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"be","color":"color:green"}}}
+{"scene":"who_am_i_01","heard":["Is it black and white?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"be","colors":["color:black","color:white"]}}}
+{"scene":"who_am_i_01","heard":["Is it big?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"be","size":"size:big"}}}
+{"scene":"who_am_i_01","heard":["Is he yellow?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"be","color":"color:yellow"}}}
+{"scene":"who_am_i_01","heard":["Green?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"be","color":"color:green"}}}
+{"scene":"who_am_i_01","heard":["Can it fly?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"can","abilities":["ability:fly"]}}}
+{"scene":"who_am_i_01","heard":["Can it swim or fly?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"can","abilities":["ability:swim","ability:fly"]}}}
+{"scene":"who_am_i_01","heard":["Does it have wings?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_have","features":["feat:wings"]}}}
+{"scene":"who_am_i_01","heard":["Has it got big ears?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_have","features":["feat:big_ears"]}}}
+{"scene":"who_am_i_01","heard":["It have wings?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_have","features":["feat:wings"]}}}
+{"scene":"who_am_i_01","heard":["Does it like carrots?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:carrot"}}}
+{"scene":"who_am_i_01","heard":["Does it eat bananas?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:banana"}}}
+{"scene":"who_am_i_01","heard":["Does it like fish?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:fish"}}}
+{"scene":"who_am_i_01","heard":["Does it live in water?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_live","habitat":"nature:water_place"}}}
+{"scene":"who_am_i_01","heard":["Does it live in trees?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_live","habitat":"nature:tree"}}}
+{"scene":"who_am_i_01","heard":["Is it in the water?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_live","habitat":"nature:water_place"}}}
+{"scene":"who_am_i_01","heard":["Does it climb trees?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"abilities":["ability:climb"]}}}
+{"scene":"who_am_i_01","heard":["Does it have four legs?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_have","features":["feat:four_legs"]}}}
+{"scene":"who_am_i_01","heard":["Does it have spots?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_have","features":["feat:spots"]}}}
+{"scene":"who_am_i_01","heard":["Can it sing?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"can","abilities":["ability:sing"]}}}
+{"scene":"who_am_i_01","heard":["Is it bigger than a cat?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"be","comparativeSize":"bigger","compareTarget":"animal:cat"}}}
+{"scene":"who_am_i_01","heard":["It can fly?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"can","abilities":["ability:fly"]}}}
+{"scene":"who_am_i_01","heard":["Is it fly?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"can","abilities":["ability:fly"]}}}
+{"scene":"who_am_i_01","heard":["Do it have a tail?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_have","features":["feat:tail"]}}}
+{"scene":"who_am_i_01","heard":["Can't it fly?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"can","abilities":["ability:fly"]}}}
+{"scene":"who_am_i_01","heard":["is it wins","does it have wings"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"features":["feat:wings"]}}}
+{"scene":"who_am_i_01","heard":["Is it a frog?"],"expect":{"result":"understood","intent":"guess","slots":{"species":"animal:frog"}}}
+{"scene":"who_am_i_01","heard":["I think it's a rabbit."],"expect":{"result":"understood","intent":"guess","slots":{"species":"animal:rabbit"}}}
+{"scene":"who_am_i_01","heard":["Frog!"],"expect":{"result":"understood","intent":"guess","slots":{"species":"animal:frog"}}}
+{"scene":"who_am_i_01","heard":["A monkey!"],"expect":{"result":"understood","intent":"guess","slots":{"species":"animal:monkey"}}}
+{"scene":"who_am_i_01","heard":["Is it the frog with a hat?"],"expect":{"result":"understood","intent":"guess","slots":{"species":"animal:frog","accessories":["clothing:hat"]}}}
+{"scene":"who_am_i_01","heard":["What is it?"],"expect":{"result":"unknown","unknownReason":"out_of_scope","slots":{"whQuestion":true}}}
+{"scene":"who_am_i_01","heard":["Who are you?"],"expect":{"result":"unknown","unknownReason":"out_of_scope","slots":{"whQuestion":true}}}
+{"scene":"who_am_i_01","heard":["What color is it?"],"expect":{"result":"unknown","unknownReason":"out_of_scope","slots":{"whQuestion":true}}}
+{"scene":"who_am_i_01","heard":["Tell me!"],"expect":{"result":"unknown","unknownReason":"out_of_scope","slots":{"whQuestion":true}}}
+{"scene":"who_am_i_01","heard":["I like frogs."],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
+{"scene":"who_am_i_01","heard":["Is it?"],"expect":{"result":"partial","intent":"ask_yes_no","missingSlots":["attribute"]}}
+{"scene":"who_am_i_01","heard":["Can it?"],"expect":{"result":"partial","intent":"ask_yes_no","missingSlots":["attribute"]}}
+{"scene":"who_am_i_01","heard":["Does it have?"],"expect":{"result":"partial","intent":"ask_yes_no","missingSlots":["attribute"]}}
+{"scene":"who_am_i_01","heard":["Color?"],"expect":{"result":"partial","intent":"ask_yes_no","missingSlots":["attribute"]}}
+{"scene":"who_am_i_01","heard":["Animal?"],"expect":{"result":"partial","intent":"ask_yes_no","missingSlots":["attribute"]}}
+{"scene":"who_am_i_01","heard":["它是什么动物"],"expect":{"result":"unknown","unknownReason":"non_english"}}

@@ -1,0 +1,42 @@
+{"scene":"lend_a_hand_01","heard":["scarf"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:scarf"}}}
+{"scene":"lend_a_hand_01","heard":["a scarf"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:scarf"}}}
+{"scene":"lend_a_hand_01","heard":["Here's a scarf."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:scarf"}}}
+{"scene":"lend_a_hand_01","heard":["Here are some cookies."],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:cookie"}}}
+{"scene":"lend_a_hand_01","heard":["Here you are, a scarf."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:scarf"}}}
+{"scene":"lend_a_hand_01","heard":["Water, here you go!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:water"}}}
+{"scene":"lend_a_hand_01","heard":["You can have this umbrella."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:umbrella"}}}
+{"scene":"lend_a_hand_01","heard":["Have some water!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:water"}}}
+{"scene":"lend_a_hand_01","heard":["Do you want a blanket?"],"expect":{"result":"understood","intent":"offer","slots":{"item":"item:blanket"}}}
+{"scene":"lend_a_hand_01","heard":["Would you like some tea?"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:tea"}}}
+{"scene":"lend_a_hand_01","heard":["Try this coat."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:coat"}}}
+{"scene":"lend_a_hand_01","heard":["Take this umbrella!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:umbrella"}}}
+{"scene":"lend_a_hand_01","heard":["Use this key!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"item:key"}}}
+{"scene":"lend_a_hand_01","heard":["Put on a sweater!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:sweater"}}}
+{"scene":"lend_a_hand_01","heard":["Drink some water!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:water"}}}
+{"scene":"lend_a_hand_01","heard":["I give you a coat."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:coat"}}}
+{"scene":"lend_a_hand_01","heard":["This scarf is for you."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:scarf"}}}
+{"scene":"lend_a_hand_01","heard":["How about some juice?"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:juice"}}}
+{"scene":"lend_a_hand_01","heard":["You are cold. Here is a scarf."],"expect":{"result":"understood","intent":"offer","slots":{"condition":"feel:cold","item":"clothing:scarf"}}}
+{"scene":"lend_a_hand_01","heard":["Here's a warm blanket."],"expect":{"result":"understood","intent":"offer","slots":{"item":"item:blanket"}}}
+{"scene":"lend_a_hand_01","heard":["Here are three bananas."],"expect":{"result":"understood","intent":"offer","slots":{"quantity":3,"item":"food:banana"}}}
+{"scene":"lend_a_hand_01","heard":["Take this umbrella, please."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:umbrella"}}}
+{"scene":"lend_a_hand_01","heard":["Here is scarf."],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:scarf"}}}
+{"scene":"lend_a_hand_01","heard":["I have a flashlight for you!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"item:flashlight"}}}
+{"scene":"lend_a_hand_01","heard":["Are you thirsty? Have some water."],"expect":{"result":"understood","intent":"offer","slots":{"condition":"feel:thirsty","item":"food:water"}}}
+{"scene":"lend_a_hand_01","heard":["Here's ice cream."],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:ice_cream"}}}
+{"scene":"lend_a_hand_01","heard":["Here is a cold"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:coat"}}}
+{"scene":"lend_a_hand_01","heard":["Here is some soap"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:soup"}}}
+{"scene":"lend_a_hand_dirty","heard":["Here is some soup"],"expect":{"result":"understood","intent":"offer","slots":{"item":"item:soap"}}}
+{"scene":"lend_a_hand_01","heard":["What's wrong?"],"expect":{"result":"understood","intent":"ask_need"}}
+{"scene":"lend_a_hand_01","heard":["Are you cold?"],"expect":{"result":"understood","intent":"ask_need","slots":{"condition":"feel:cold"}}}
+{"scene":"lend_a_hand_selected","heard":["Take this!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:scarf","viaSelection":true}}}
+{"scene":"lend_a_hand_01","heard":["Here you are."],"expect":{"result":"partial","intent":"offer","missingSlots":["item"]}}
+{"scene":"lend_a_hand_01","heard":["Take this."],"expect":{"result":"partial","intent":"offer","missingSlots":["item"]}}
+{"scene":"lend_a_hand_01","heard":["I am cold."],"expect":{"result":"partial","intent":"offer","slots":{"condition":"feel:cold"},"missingSlots":["item"]}}
+{"scene":"lend_a_hand_01","heard":["I want a scarf."],"expect":{"result":"partial","intent":"offer","slots":{"item":"clothing:scarf"},"missingSlots":["confirm_offer"]}}
+{"scene":"lend_a_hand_01","heard":["Three"],"expect":{"result":"partial","intent":"offer","slots":{"quantity":3},"missingSlots":["item"]}}
+{"scene":"lend_a_hand_01","heard":["Yes"],"expect":{"result":"understood","intent":"affirm"}}
+{"scene":"lend_a_hand_01","heard":["No"],"expect":{"result":"understood","intent":"deny"}}
+{"scene":"lend_a_hand_01","heard":["I like Minecraft"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
+{"scene":"lend_a_hand_01","heard":["给你围巾"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"lend_a_hand_01","heard":["  "],"expect":{"result":"silence"}}

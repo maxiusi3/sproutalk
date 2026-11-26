@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeWord, numberToWords, tokenize, withinOneEdit } from './normalize';
+import { containsChinese, normalizeWord, numberToWords, splitClauses, tokenize, withinOneEdit } from './normalize';
 
 describe('normalizeWord & numberToWords', () => {
   it('lowercases words and strips apostrophes consistently', () => {
@@ -62,5 +62,41 @@ describe('withinOneEdit', () => {
   it('rejects words more than one edit apart', () => {
     expect(withinOneEdit('apple', 'apricot')).toBe(false);
     expect(withinOneEdit('blue', 'gluee')).toBe(false);
+  });
+});
+
+describe('containsChinese', () => {
+  it('detects Chinese characters in mixed or pure Chinese text', () => {
+    expect(containsChinese('我不知道')).toBe(true);
+    expect(containsChinese('hello 小猫')).toBe(true);
+    expect(containsChinese('hello red cat!')).toBe(false);
+    expect(containsChinese('')).toBe(false);
+  });
+});
+
+describe('splitClauses', () => {
+  it('splits on sentence and clause punctuation while keeping hyphenated words intact', () => {
+    expect(splitClauses("It's a cat. It's red!")).toEqual([
+      ['its', 'a', 'cat'],
+      ['its', 'red'],
+    ]);
+    expect(splitClauses('One apple, twenty-one bananas; and a pear?')).toEqual([
+      ['one', 'apple'],
+      ['twenty', 'one', 'bananas'],
+      ['and', 'a', 'pear'],
+    ]);
+    expect(splitClauses('a red— a blue cat')).toEqual([
+      ['a', 'red'],
+      ['a', 'blue', 'cat'],
+    ]);
+    expect(splitClauses('a red-- a blue cat')).toEqual([
+      ['a', 'red'],
+      ['a', 'blue', 'cat'],
+    ]);
+  });
+
+  it('drops empty clauses from repeated or leading/trailing punctuation', () => {
+    expect(splitClauses('... ?! , — ')).toEqual([]);
+    expect(splitClauses(', hello , world ! ')).toEqual([['hello'], ['world']]);
   });
 });

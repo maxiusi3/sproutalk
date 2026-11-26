@@ -1,0 +1,44 @@
+{"scene":"lost_and_found_01","heard":["red cat"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["small dog"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:small","entity":"animal:dog"}}}
+{"scene":"lost_and_found_01","heard":["cat red"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["dog small hat"],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:dog","size":"size:small","accessories":["clothing:hat"]}}}
+{"scene":"lost_and_found_01","heard":["a red cat"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["an orange fox"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:orange","entity":"animal:fox"}}}
+{"scene":"lost_and_found_01","heard":["a small red cat"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:small","color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["big white fluffy rabbit"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:big","color":"color:white","shape":"shape:fluffy","entity":"animal:rabbit"}}}
+{"scene":"lost_and_found_01","heard":["a cat with a hat"],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:cat","accessories":["clothing:hat"]}}}
+{"scene":"lost_and_found_01","heard":["small yellow duck with glasses"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:small","color":"color:yellow","entity":"animal:duck","accessories":["clothing:glasses"]}}}
+{"scene":"lost_and_found_01","heard":["a black and white cow"],"expect":{"result":"understood","intent":"describe","slots":{"colors":["color:black","color:white"],"entity":"animal:cow"}}}
+{"scene":"lost_and_found_01","heard":["It is a red cat."],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["It's red cat."],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["It's a cat. It's red."],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:cat","color":"color:red"}}}
+{"scene":"lost_and_found_refine","heard":["It's small. And it has a hat."],"expect":{"result":"understood","intent":"refine","slots":{"size":"size:small","accessories":["clothing:hat"]}}}
+{"scene":"lost_and_found_01","heard":["The dog has got big ears."],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:dog","features":["feat:big_ears"]}}}
+{"scene":"lost_and_found_01","heard":["The cat is wearing a red scarf."],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:cat","color":"color:red","accessories":["clothing:scarf"]}}}
+{"scene":"lost_and_found_01","heard":["There is a green frog with a crown."],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:green","entity":"animal:frog","accessories":["clothing:crown"]}}}
+{"scene":"lost_and_found_01","heard":["Not the blue cat, the red cat."],"expect":{"result":"understood","intent":"describe","slots":{"excludedColors":["color:blue"],"color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["A bigger dog."],"expect":{"result":"understood","intent":"describe","slots":{"comparativeSize":"bigger","size":"size:big","entity":"animal:dog"}}}
+{"scene":"lost_and_found_01","heard":["OK, it is a red cat, please."],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:red","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["It have a cat with a hat."],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:cat","accessories":["clothing:hat"]}}}
+{"scene":"lost_and_found_01","heard":["A cat with spots."],"expect":{"result":"understood","intent":"describe","slots":{"entity":"animal:cat","features":["feat:spots"]}}}
+{"scene":"lost_and_found_01","heard":["A cute little pink pig."],"expect":{"result":"understood","intent":"describe","slots":{"shape":"shape:cute","size":"size:small","color":"color:pink","entity":"animal:pig"}}}
+{"scene":"lost_and_found_01","heard":["Two small kittens."],"expect":{"result":"understood","intent":"describe","slots":{"quantity":2,"size":"size:small","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["Look at the little brown bear!"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:small","color":"color:brown","entity":"animal:bear"}}}
+{"scene":"lost_and_found_01","heard":["a small read cut with a hot","a small red cat with a hat"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:small","color":"color:red","entity":"animal:cat","accessories":["clothing:hat"]}}}
+{"scene":"lost_and_found_01","heard":["pig yellow duck"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:big","color":"color:yellow","entity":"animal:duck"}}}
+{"scene":"lost_and_found_refine","heard":["red"],"expect":{"result":"understood","intent":"refine","slots":{"color":"color:red"}}}
+{"scene":"lost_and_found_refine","heard":["the smaller one"],"expect":{"result":"understood","intent":"refine","slots":{"comparativeSize":"smaller","size":"size:small"}}}
+{"scene":"lost_and_found_refine","heard":["with a hat"],"expect":{"result":"understood","intent":"refine","slots":{"accessories":["clothing:hat"]}}}
+{"scene":"lost_and_found_01","heard":["Not the big one."],"expect":{"result":"understood","intent":"exclude","slots":{"excludedSizes":["size:big"]}}}
+{"scene":"lost_and_found_01","heard":["It doesn't have a hat."],"expect":{"result":"understood","intent":"exclude","slots":{"excludedAccessories":["clothing:hat"]}}}
+{"scene":"lost_and_found_01","heard":["Without glasses."],"expect":{"result":"understood","intent":"exclude","slots":{"excludedAccessories":["clothing:glasses"]}}}
+{"scene":"lost_and_found_01","heard":["It is red."],"expect":{"result":"partial","intent":"describe","slots":{"color":"color:red"},"missingSlots":["entity"]}}
+{"scene":"lost_and_found_01","heard":["A cat."],"expect":{"result":"partial","intent":"describe","slots":{"entity":"animal:cat"},"missingSlots":["attribute"]}}
+{"scene":"lost_and_found_01","heard":["It is big."],"expect":{"result":"partial","intent":"describe","slots":{"size":"size:big"},"missingSlots":["entity"]}}
+{"scene":"lost_and_found_01","heard":["A hat."],"expect":{"result":"partial","intent":"describe","slots":{"accessories":["clothing:hat"]},"missingSlots":["entity"]}}
+{"scene":"lost_and_found_01","heard":["Yes"],"expect":{"result":"partial","intent":"describe","missingSlots":["entity"]}}
+{"scene":"lost_and_found_01","heard":["I like cats."],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
+{"scene":"lost_and_found_01","heard":["red blue green"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
+{"scene":"lost_and_found_01","heard":["hello banana airplane"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
+{"scene":"lost_and_found_01","heard":["不知道长什么样"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"lost_and_found_01","heard":[""],"expect":{"result":"silence"}}

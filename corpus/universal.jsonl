@@ -1,0 +1,16 @@
+{"scene":"lend_a_hand_01","heard":["Hello!"],"expect":{"result":"understood","intent":"greet"}}
+{"scene":"lend_a_hand_01","heard":["Good morning!"],"expect":{"result":"understood","intent":"greet"}}
+{"scene":"lend_a_hand_01","heard":["Bye bye!"],"expect":{"result":"understood","intent":"bye"}}
+{"scene":"lend_a_hand_01","heard":["Thank you very much!"],"expect":{"result":"understood","intent":"thank"}}
+{"scene":"lend_a_hand_01","heard":["Yeah, sure."],"expect":{"result":"understood","intent":"affirm"}}
+{"scene":"lend_a_hand_01","heard":["Nope."],"expect":{"result":"understood","intent":"deny"}}
+{"scene":"lend_a_hand_01","heard":["Say it again, please."],"expect":{"result":"understood","intent":"repeat"}}
+{"scene":"lend_a_hand_01","heard":["Pardon?"],"expect":{"result":"understood","intent":"repeat"}}
+{"scene":"lend_a_hand_01","heard":["Help me!"],"expect":{"result":"understood","intent":"help"}}
+{"scene":"lend_a_hand_01","heard":["I don't know."],"expect":{"result":"understood","intent":"help"}}
+{"scene":"lost_and_found_01","heard":["No, I mean blue."],"expect":{"result":"understood","intent":"self_correct","slots":{"color":"color:blue"}}}
+{"scene":"lost_and_found_01","heard":["Wait, a small dog."],"expect":{"result":"understood","intent":"self_correct","slots":{"size":"size:small","entity":"animal:dog"}}}
+{"scene":"lost_and_found_01","heard":["我不知道"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"lost_and_found_01","heard":["wo bu zhidao"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"lost_and_found_01","heard":["hong se"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"lost_and_found_01","heard":["banana airplane"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}

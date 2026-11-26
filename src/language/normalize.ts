@@ -35,6 +35,22 @@ export function tokenize(text: string): string[] {
     .flatMap((w) => normalizeWord(w).split(' '));
 }
 
+/** 检测文本中是否包含汉字。 */
+export function containsChinese(text: string): boolean {
+  return /[\u4e00-\u9fff]/.test(text);
+}
+
+/**
+ * 先按子句分隔符（句号、逗号、分号、感叹号、问号、破折号）分段，再对每段做 tokenize 并过滤空子句。
+ * 保留子句边界供否定作用域、并列项列表和多句描述使用（保留词内连字符如 "twenty-one"）。
+ */
+export function splitClauses(text: string): string[][] {
+  return text
+    .split(/[.,;!?—]+|--/)
+    .map((segment) => tokenize(segment))
+    .filter((tokens) => tokens.length > 0);
+}
+
 /** 归一化单个英文词或数字串。 */
 export function normalizeWord(word: string): string {
   const w = word.toLowerCase().replace(/['’]/g, '');
