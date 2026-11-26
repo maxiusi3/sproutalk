@@ -43,3 +43,8 @@
 {"scene":"lost_and_found_01","heard":["hello banana airplane"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
 {"scene":"lost_and_found_01","heard":["不知道长什么样"],"expect":{"result":"unknown","unknownReason":"non_english"}}
 {"scene":"lost_and_found_01","heard":[""],"expect":{"result":"silence"}}
+{"scene":"lost_and_found_01","heard":["Look!"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
+{"scene":"lost_and_found_01","heard":["Hello!"],"expect":{"result":"understood","intent":"greet"}}
+{"scene":"lost_and_found_01","heard":["Thank you!"],"expect":{"result":"understood","intent":"thank"}}
+{"scene":"lost_and_found_01","heard":["Help me!"],"expect":{"result":"understood","intent":"help"}}
+{"scene":"lost_and_found_01","heard":["No, I mean blue."],"expect":{"result":"understood","intent":"self_correct","slots":{"color":"color:blue"}}}

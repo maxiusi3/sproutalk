@@ -1,0 +1,16 @@
+{"scene":"grand_quest_ask","heard":["What's wrong?"],"expect":{"result":"understood","intent":"ask_need"}}
+{"scene":"grand_quest_ask","heard":["Are you hungry?"],"expect":{"result":"understood","intent":"ask_need","slots":{"condition":"feel:hungry"}}}
+{"scene":"grand_quest_ask","heard":["Are you cold?"],"expect":{"result":"understood","intent":"ask_need","slots":{"condition":"feel:cold"}}}
+{"scene":"grand_quest_ask","heard":["Does it like apples?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:apple"}}}
+{"scene":"grand_quest_ask","heard":["Does it like cake?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_like","diet":"food:cake"}}}
+{"scene":"grand_quest_ask","heard":["Hello!"],"expect":{"result":"understood","intent":"greet"}}
+{"scene":"grand_quest_ask","heard":["为什么生气"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"grand_quest_shop","heard":["Can I have three red apples, please?"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:apple","quantity":3,"color":"color:red"}]}}}
+{"scene":"grand_quest_shop","heard":["Three apples."],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:apple","quantity":3}]}}}
+{"scene":"grand_quest_shop","heard":["Apples, please."],"expect":{"result":"partial","intent":"request","missingSlots":["quantity"]}}
+{"scene":"grand_quest_shop","heard":["Zero apples."],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
+{"scene":"grand_quest_deliver","heard":["Here are three red apples!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:apple","quantity":3,"color":"color:red"}}}
+{"scene":"grand_quest_deliver","heard":["Here's an apple."],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:apple"}}}
+{"scene":"grand_quest_deliver","heard":["Here is ice cream!"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:ice_cream"}}}
+{"scene":"grand_quest_deliver","heard":["Take this!"],"expect":{"result":"partial","intent":"offer","missingSlots":["item"]}}
+{"scene":"grand_quest_deliver","heard":["  "],"expect":{"result":"silence"}}

@@ -45,3 +45,8 @@
 {"scene":"magic_shop_01","heard":["Can I have?"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
 {"scene":"magic_shop_01","heard":["I want."],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
 {"scene":"magic_shop_01","heard":["我要三个苹果"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"magic_shop_01","heard":["Hello!"],"expect":{"result":"understood","intent":"greet"}}
+{"scene":"magic_shop_01","heard":["Thank you very much!"],"expect":{"result":"understood","intent":"thank"}}
+{"scene":"magic_shop_01","heard":["Say it again, please."],"expect":{"result":"understood","intent":"repeat"}}
+{"scene":"magic_shop_01","heard":["I don't know."],"expect":{"result":"understood","intent":"help"}}
+{"scene":"magic_shop_01","heard":["Bye bye!"],"expect":{"result":"understood","intent":"bye"}}

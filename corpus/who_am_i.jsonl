@@ -41,3 +41,8 @@
 {"scene":"who_am_i_01","heard":["Color?"],"expect":{"result":"partial","intent":"ask_yes_no","missingSlots":["attribute"]}}
 {"scene":"who_am_i_01","heard":["Animal?"],"expect":{"result":"partial","intent":"ask_yes_no","missingSlots":["attribute"]}}
 {"scene":"who_am_i_01","heard":["它是什么动物"],"expect":{"result":"unknown","unknownReason":"non_english"}}
+{"scene":"who_am_i_01","heard":["Hello!"],"expect":{"result":"understood","intent":"greet"}}
+{"scene":"who_am_i_01","heard":["Thanks!"],"expect":{"result":"understood","intent":"thank"}}
+{"scene":"who_am_i_01","heard":["Pardon?"],"expect":{"result":"understood","intent":"repeat"}}
+{"scene":"who_am_i_01","heard":["Help!"],"expect":{"result":"understood","intent":"help"}}
+{"scene":"who_am_i_01","heard":["No, I mean green."],"expect":{"result":"understood","intent":"self_correct","slots":{"color":"color:green"}}}

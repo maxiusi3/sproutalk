@@ -6,6 +6,7 @@ import type {
   Alternative,
   IntentId,
   Lexicon,
+  SceneCandidate,
   SceneGrammar,
   Understander,
   Understanding,
@@ -113,6 +114,11 @@ export class DialogueMachine {
       ...this.scene,
       expectedIntents: ['refine', ...filtered],
     };
+  }
+
+  /** 更新当前场景候选集合（供失物招领在排除后同步缩小候选池），保留累计指标。 */
+  updateSceneCandidates(candidates: readonly SceneCandidate[]): void {
+    this.scene = { ...this.scene, candidates };
   }
 
   /** 切换当前委托场景（例如大委托三段流程切换），清空本段挂起状态但保留累计学习指标。 */

@@ -43,3 +43,6 @@
 {"scene":"lend_a_hand_01","heard":["I like Minecraft"],"expect":{"result":"unknown","unknownReason":"out_of_scope"}}
 {"scene":"lend_a_hand_01","heard":["给你围巾"],"expect":{"result":"unknown","unknownReason":"non_english"}}
 {"scene":"lend_a_hand_01","heard":["  "],"expect":{"result":"silence"}}
+{"scene":"lend_a_hand_01","heard":["Hello!"],"expect":{"result":"understood","intent":"greet"}}
+{"scene":"lend_a_hand_01","heard":["Help!"],"expect":{"result":"understood","intent":"help"}}
+{"scene":"lend_a_hand_01","heard":["No, I mean coat."],"expect":{"result":"understood","intent":"self_correct","slots":{"entity":"clothing:coat"}}}

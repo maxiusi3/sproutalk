@@ -1,7 +1,7 @@
 # 话芽镇（Sproutalk）项目现状与交接文档（HANDOFF）
 
 > **更新日期**：2026-11-26
-> **当前阶段**：已完成阶段 0、语言理解引擎（`.scratch/_done/language-engine/`）与对话状态机（`.scratch/_done/dialogue-engine/`），下一步推进四种委托规则（`.scratch/quest-rules/`）。
+> **当前阶段**：已完成阶段 0、语言理解引擎（`.scratch/_done/language-engine/`）、对话状态机（`.scratch/_done/dialogue-engine/`）与四种委托规则（`.scratch/_done/quest-rules/`），下一步推进真人扮演原型（`.scratch/woz-prototype/`）。
 
 ---
 
@@ -25,8 +25,9 @@
 - [`src/speech/browser-recognition.ts`](./src/speech/browser-recognition.ts)：原样保留 Web Speech N-best 多候选识别封装。
 - [`src/speech/speech-input.ts`](./src/speech/speech-input.ts) & [`browser-input.ts`](./src/speech/browser-input.ts)：已改造为基于 `ListenHints` 返回候选文本列表 `Heard`。
 - [`src/speech/typed-input.ts`](./src/speech/typed-input.ts)：新实现的打字输入适配器（含单元测试），供自动化测试与阶段 1 真人扮演原型使用。
-- [`src/language/`](./src/language/)：已完成拆分后的纯 TS 语言引擎，包括 `normalize.ts`（0–100 数词、子句切分、编辑距离容错）、`types.ts`、`constants.ts`、403 概念词库（`lexicon-data.ts` + `lexicon.ts`）、词库标注与精确词优先消歧（`tagging.ts`）、五类意图评估器（`intents/universal.ts`、`intents/describe.ts`、`intents/request.ts`、`intents/question.ts`、`intents/offer.ts`、`intents/types.ts`）、入口协调与自创组合判断（`understand.ts`）以及 `corpus-runner.ts`（含概念 ID 合法性校验），配 **196 条**语料回归测试（[`corpus/`](./corpus/)）。
+- [`src/language/`](./src/language/)：已完成拆分后的纯 TS 语言引擎，包括 `normalize.ts`（0–100 数词、子句切分、编辑距离容错）、`types.ts`、`constants.ts`、403 概念词库（`lexicon-data.ts` + `lexicon.ts`）、词库标注与精确词优先消歧（`tagging.ts`）、五类意图评估器（`intents/universal.ts`、`intents/describe.ts`、`intents/request.ts`、`intents/question.ts`、`intents/offer.ts`、`intents/types.ts`）、入口协调与自创组合判断（`understand.ts`）以及 `corpus-runner.ts`（含概念 ID 合法性校验），配 **230 条**语料回归测试（[`corpus/`](./corpus/)）。
 - [`src/dialogue/`](./src/dialogue/)：已完成纯 TS 回合制对话状态机，包括 `types.ts`、英文语法格式化（`grammar-format.ts`）、复述生成（`recast.ts`）、半懂追问（`clarify.ts`）、三级提示阶梯（`hint-ladder.ts`）、多轮词槽合并与跨轮修改（`slot-merger.ts`）及 `DialogueMachine`（`dialogue-machine.ts`），含四项“用会”学习指标统计。
+- [`src/quests/`](./src/quests/) & [`src/content/`](./src/content/)：已完成四种小游戏类型（失物招领、魔法小卖部、猜猜我是谁、帮帮忙）、坏脾气龙堵桥大委托（`grand-quest.ts`）、星级与话芽结算（`scoring.ts`）及首区 6 个示范委托配置（`src/content/quests.ts`）。
 - [`src/audio/tts.ts`](./src/audio/tts.ts) & [`src/share/recorder.ts`](./src/share/recorder.ts)：原样保留朗读与录屏能力。
 - 根目录 [`index.html`](./index.html) 与 [`src/main.ts`](./src/main.ts)：当前为最小占位入口（暂未引入 Phaser）。
 
@@ -40,8 +41,8 @@
 
 1. **`.scratch/_done/language-engine/`**（已完成）：已实现词库（`src/language/lexicon.ts`）、规则式场景语法理解引擎（`src/language/understand.ts`）与 `corpus/*.jsonl` 回归测试框架。
 2. **`.scratch/_done/dialogue-engine/`**（已完成）：已实现回合制对话状态机（`src/dialogue/`）、半懂追问合并、复述生成与三级提示阶梯。
-3. **`.scratch/quest-rules/`**（`ready-for-agent`，**当前下一步**）：实现四种小游戏类型（失物招领、魔法小卖部、猜猜我是谁、帮帮忙）与大委托的纯 TS 规则，并补齐每类 ≥40 条语料。
-4. **`.scratch/woz-prototype/`**（`ready-for-agent`，依赖 1–3 最小可用版本）：搭建几何占位的真人扮演原型（接入 `TypedSpeechInput`），每种玩法 1 个委托，随后交由人类进行阶段 1 试玩并采集儿童语料。
+3. **`.scratch/_done/quest-rules/`**（已完成）：已实现四种小游戏类型（失物招领、魔法小卖部、猜猜我是谁、帮帮忙）与大委托的纯 TS 规则（`src/quests/`）、首区配置（`src/content/`），并补齐 6 套共 230 条语料回归测试。
+4. **`.scratch/woz-prototype/`**（`ready-for-agent`，**当前下一步**）：搭建几何占位的真人扮演原型（接入 `TypedSpeechInput`），每种玩法 1 个委托，随后交由人类进行阶段 1 试玩并采集儿童语料。
 5. **`.scratch/speech-spike/`**（`ready-for-agent` 写测试页 → `ready-for-human` 真机实测）：在 iPad Safari 上实测开放式儿童语音的多候选关键词槽准确率与录屏分享。
 6. **`.scratch/naming/`**（`ready-for-human`）& **`.scratch/hosting/`**（`needs-info`）：人类核查"话芽镇 / Sproutalk"商标与应用商店重名、拍板域名与备案方案。
 7. **`.scratch/vertical-slice/`** & **`.scratch/v1-launch/`**（`needs-triage`）：待原型与识别验证通过后拆分推进。
