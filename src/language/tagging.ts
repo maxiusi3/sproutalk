@@ -269,6 +269,14 @@ export function scoreMatchInContext(
     score += 0.35;
   }
 
+  // "Help!" 单独求助时优先 polite:help；"Can it help?" 提问能力时优先 ability:help
+  if (concept.id === 'polite:help' && !tokens.includes('can') && prev !== 'it' && prev !== 'to') {
+    score += 0.25;
+  }
+  if (concept.id === 'ability:help' && (tokens.includes('can') || prev === 'it' || prev === 'to')) {
+    score += 0.35;
+  }
+
   return score;
 }
 
