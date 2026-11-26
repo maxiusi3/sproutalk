@@ -43,6 +43,18 @@ function renderStars(stars: 1 | 2 | 3): string {
   return '★'.repeat(stars) + '☆'.repeat(3 - stars);
 }
 
+function formatSprouts(count: number, capitalized = true): string {
+  const word =
+    count === 1
+      ? capitalized
+        ? 'Sprout'
+        : 'sprout'
+      : capitalized
+        ? 'Sprouts'
+        : 'sprouts';
+  return `${count} ${word}`;
+}
+
 /** 挂载真人扮演可玩原型到指定根节点。 */
 export function mountWozApp(root: HTMLElement): void {
   root.innerHTML = `
@@ -103,6 +115,7 @@ export function mountWozApp(root: HTMLElement): void {
   let residentLine = '';
   let partnerLine: string | undefined;
   let mood: ReactionMood = 'neutral';
+  let speakerType: GameType = 'lost_and_found';
   let hint: HintState = { level: 0, usedModelSentence: false };
   let activeSprouts = 0;
   let sproutPopping = false;
@@ -144,8 +157,11 @@ export function mountWozApp(root: HTMLElement): void {
     }
 
     const ratePct = Math.round(summarySource.summary.understandingRate * 100);
+    const questTitle =
+      FIRST_DISTRICT_QUESTS.find((q) => q.questId === summarySource.questId)?.title ??
+      summarySource.questId;
     parentSummaryBodyEl.innerHTML = `
-      <p>最近完成委托：<strong>${escapeHtml(summarySource.questId)}</strong>（${renderStars(summarySource.stars)}，获得 ${summarySource.totalSprouts} 颗话芽）</p>
+      <p>最近完成委托：<strong>${escapeHtml(questTitle)}</strong>（${renderStars(summarySource.stars)}，获得 ${summarySource.totalSprouts} 颗话芽）</p>
       <div class="metrics-list">
         <div class="metric-box">
           <div class="metric-label">非沉默回合被听懂率</div>
@@ -172,7 +188,7 @@ export function mountWozApp(root: HTMLElement): void {
     const cardsHtml = FIRST_DISTRICT_QUESTS.map((config) => {
       const done = progress.get(config.questId);
       const starsBadge = done
-        ? `<span class="stars-text">${renderStars(done.stars)}</span><span>${done.bestSprouts} sprouts</span>`
+        ? `<span class="stars-text">${renderStars(done.stars)}</span><span>${formatSprouts(done.bestSprouts, false)}</span>`
         : '<span>Ready to play</span>';
 
       return `<button type="button" class="quest-card" data-quest-id="${escapeHtml(config.questId)}" data-testid="quest-card-${escapeHtml(config.questId)}">
@@ -194,7 +210,7 @@ export function mountWozApp(root: HTMLElement): void {
           </div>
           <div class="sprout-pill" data-testid="hub-total-sprouts">
             ${renderSproutSvg()}
-            <span>${totalTownSprouts()} Sprouts</span>
+            <span>${formatSprouts(totalTownSprouts())}</span>
           </div>
         </header>
         <div class="quest-grid">${cardsHtml}</div>
@@ -243,7 +259,7 @@ export function mountWozApp(root: HTMLElement): void {
             <div>
               <span class="stars-text" data-testid="completion-stars">${renderStars(completion.stars)}</span>
               &nbsp;&middot;&nbsp;
-              <span>${completion.totalSprouts} sprouts earned!</span>
+              <span>${formatSprouts(completion.totalSprouts, false)} earned!</span>
             </div>
           </div>
           <div class="completion-actions">
@@ -263,7 +279,7 @@ export function mountWozApp(root: HTMLElement): void {
           <div class="topbar-right">
             <div class="sprout-pill ${sproutPopping ? 'pop' : ''}" data-testid="quest-sprouts">
               ${renderSproutSvg()}
-              <span>${activeSprouts} Sprouts</span>
+              <span>${formatSprouts(activeSprouts)}</span>
             </div>
             <button type="button" class="btn-soft" id="restart-quest" data-testid="restart-quest">Replay</button>
           </div>
@@ -271,8 +287,8 @@ export function mountWozApp(root: HTMLElement): void {
 
         <div class="dialogue-area">
           <div class="resident-row">
-            <div class="resident-avatar">
-              ${renderResidentSvg(activeConfig.gameType, mood, dragonMood)}
+            <div class="resident-avatar" data-testid="resident-avatar" data-speaker-type="${escapeHtml(speakerType)}">
+              ${renderResidentSvg(speakerType, mood, speakerType === 'grand_quest' ? dragonMood : undefined)}
             </div>
             <div class="speech-bubble mood-${escapeHtml(mood)}" data-testid="resident-bubble">
               <div class="speech-text">${escapeHtml(residentLine)}</div>
@@ -328,6 +344,7 @@ export function mountWozApp(root: HTMLElement): void {
     activeSession = undefined;
     renderStage();
     updateDock();
+    (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
   async function runListenLoop(
@@ -340,6 +357,7 @@ export function mountWozApp(root: HTMLElement): void {
       const heard = await typedInput.listen({ vocabulary: session.scene.vocabulary }, signal);
       if (signal.aborted || session !== activeSession) break;
 
+      const prevView = session.getViewState();
       const result = session.submitInput(heard.alternatives);
       if (heard.alternatives.length > 0) {
         corpusEntries.push({
@@ -351,6 +369,10 @@ export function mountWozApp(root: HTMLElement): void {
         });
       }
 
+      speakerType =
+        prevView.gameType === 'grand_quest' && prevView.stage === 1
+          ? 'magic_shop'
+          : config.gameType;
       residentLine = result.residentLine;
       partnerLine = result.partnerLine;
       mood = result.mood;
@@ -400,6 +422,7 @@ export function mountWozApp(root: HTMLElement): void {
     residentLine = config.openingLine;
     partnerLine = undefined;
     mood = 'neutral';
+    speakerType = config.gameType;
     hint = { level: 0, usedModelSentence: false };
     activeSprouts = 0;
     sproutPopping = false;

@@ -52,9 +52,12 @@ function isRequirementMet(
   return total >= 1;
 }
 
-function renderBasketChips(basket: readonly { item: string; quantity?: number }[]): string {
+function renderBasketChips(
+  basket: readonly { item: string; quantity?: number }[],
+  emptyText = 'Pot is empty',
+): string {
   if (basket.length === 0) {
-    return '<span class="empty-chip">Pot is empty</span>';
+    return `<span class="empty-chip">${escapeHtml(emptyText)}</span>`;
   }
   return basket
     .map(
@@ -258,7 +261,7 @@ export function renderQuestVisualStage(
           <section class="grand-shop-panel ${highlightCue && viewState.stage === 1 ? 'hint-highlight' : ''}">
             <div class="panel-heading">Bridge Basket</div>
             <div class="basket-tray" data-testid="basket-list">
-              ${renderBasketChips(viewState.basket)}
+              ${renderBasketChips(viewState.basket, 'Basket is empty')}
             </div>
           </section>
         </div>

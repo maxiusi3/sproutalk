@@ -34,7 +34,8 @@ test.describe('Sproutalk WoZ Prototype', () => {
     await expect(page.getByTestId('resident-bubble')).toContainText('glasses');
     await expect(page.getByTestId('pet-card-pet_big_blue_cat')).toHaveClass(/funny-shake/);
     await expect(page.getByTestId('completion-banner')).toHaveCount(0);
-    await expect(page.getByTestId('quest-sprouts')).not.toContainText('0 Sprouts');
+    await expect(page.getByTestId('quest-sprouts')).toContainText('1 Sprout');
+    await expect(page.getByTestId('quest-sprouts')).not.toContainText('1 Sprouts');
 
     // 2. 半懂追问分支
     await submitUtterance(page, 'a cat');
@@ -49,6 +50,7 @@ test.describe('Sproutalk WoZ Prototype', () => {
     // 4. 家长摘要弹窗展示“用会”指标（位于 #game-stage 之外）
     await page.getByTestId('woz-parent-summary').click();
     await expect(page.getByTestId('parent-summary-modal')).toBeVisible();
+    await expect(page.getByTestId('parent-summary-modal')).toContainText('Find the Missing Pet');
     await expect(page.getByTestId('parent-summary-modal')).toContainText('非沉默回合被听懂率');
     await page.getByTestId('close-parent-summary').click();
     await expect(page.getByTestId('parent-summary-modal')).toBeHidden();
@@ -130,14 +132,17 @@ test.describe('Sproutalk WoZ Prototype', () => {
     await page.goto('/');
     await page.getByTestId('quest-card-grand_quest_01').click();
     await assertNoChineseInStage(page);
+    await expect(page.getByTestId('basket-list')).toContainText('Basket is empty');
 
     await submitUtterance(page, 'What is wrong?');
     await expect(page.getByTestId('dragon-stage')).toContainText('hungry');
 
     await submitUtterance(page, 'Three apples please.');
+    await expect(page.getByTestId('resident-avatar')).toHaveAttribute('data-speaker-type', 'magic_shop');
     await expect(page.getByTestId('basket-list')).toContainText('apple');
 
     await submitUtterance(page, 'Here are three apples.');
+    await expect(page.getByTestId('resident-avatar')).toHaveAttribute('data-speaker-type', 'grand_quest');
     await expect(page.getByTestId('completion-banner')).toBeVisible();
     await assertNoChineseInStage(page);
   });

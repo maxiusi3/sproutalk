@@ -97,6 +97,15 @@ body {
   box-shadow: 0 8px 18px rgba(45, 106, 79, 0.12);
 }
 
+.quest-card:focus {
+  outline: none;
+}
+
+.quest-card:focus-visible {
+  outline: 3px solid #52b788;
+  outline-offset: 2px;
+}
+
 .quest-card-top {
   display: flex;
   align-items: center;
