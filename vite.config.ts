@@ -7,6 +7,13 @@ export default defineConfig(({ mode }) => ({
   // 麦克风只在 HTTPS 下可用；默认保留自签名证书供局域网 iPad 测试，本地可用 --mode http。
   plugins: mode === 'http' ? [] : [basicSsl()],
   server: { host: true },
-  build: { rollupOptions: { input: 'index.html' } },
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        speechSpike: 'speech-spike.html',
+      },
+    },
+  },
   test: { include: ['src/**/*.test.ts'] },
 }));

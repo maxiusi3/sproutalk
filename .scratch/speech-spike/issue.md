@@ -1,5 +1,5 @@
 ---
-labels: [ready-for-agent]
+labels: [ready-for-human]
 ---
 
 # iPad Safari 开放式儿童语音识别与录屏技术验证
@@ -23,3 +23,13 @@ labels: [ready-for-agent]
 
 - 产出 `results.md` 实测数据；
 - 明确阶段 5 采用的语音识别方案（原生 Safari Web Speech 或 WASM 备选）及校准后的准确率基线。
+
+## 实现记录（已就绪待真机实测）
+
+- **启动真机测试页**：在桌面运行 `npm run dev`（默认启用 HTTPS 与局域网监听），用同一 Wi-Fi 下的 iPad Safari 打开终端显示的局域网地址 `https://<局域网IP>:5173/speech-spike.html`（或先从微信打开以验证微信转 Safari 引导）。
+- **页面功能（[`src/speech-spike/main.ts`](../../src/speech-spike/main.ts)）**：
+  1. 环境检测（HTTPS、iOS/Safari/微信、`SpeechRecognition`、`MediaRecorder`、`navigator.share`）与微信转 Safari 引导浮层；
+  2. 4 种小游戏类型共 16 句代表语料（[`src/speech-spike/prompts.ts`](../../src/speech-spike/prompts.ts)）的实时 `recognizeOnce` N-best 识别评估 + `BrowserSpeechInput` 自由口语测试 + 85% 达标率统计；
+  3. TTS 与 WebAudio 音效并发（检查 iOS 压低音量与听筒路由）记录面板；
+  4. 5 秒 Canvas + 音频混流录制（[`src/share/recorder.ts`](../../src/share/recorder.ts)）与 `navigator.share` 分享；
+  5. 一键复制 / 下载 Markdown 实测报告（可保存至 `.scratch/speech-spike/results.md`）。

@@ -1,0 +1,274 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f7f2;
+  color: #1f2933;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}
+
+.spike-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.spike-header {
+  background: #ffffff;
+  border: 2px solid #cfe1c6;
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.spike-header h1 {
+  margin: 0;
+  font-size: 22px;
+  color: #1b4332;
+}
+
+.spike-header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #52606d;
+}
+
+.spike-card {
+  background: #ffffff;
+  border: 2px solid #d5e4cd;
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spike-card h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #1b4332;
+}
+
+.env-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.env-item,
+.stat-box {
+  background: #f8faf7;
+  border: 1px solid #d9e6d3;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1b4332;
+}
+
+.stat-value.warn {
+  color: #b45309;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.btn {
+  background: #ffffff;
+  border: 1.5px solid #b7cfb0;
+  color: #1f2933;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: #eef6eb;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #2d6a4f;
+  border-color: #2d6a4f;
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #245740;
+}
+
+.btn-accent {
+  background: #2b6cb0;
+  border-color: #2b6cb0;
+  color: #ffffff;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prompt-row {
+  border: 1.5px solid #dce9d5;
+  border-radius: 14px;
+  padding: 12px;
+  background: #fbfdfb;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prompt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e6f4ea;
+  color: #1b4332;
+}
+
+.badge.fail {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.sim-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+input[type='text'],
+select,
+textarea {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.result-box {
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.free-test-box {
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.recorder-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+canvas#spike-canvas {
+  border-radius: 14px;
+  border: 2px solid #95d5b2;
+  background: #17231c;
+}
+
+video#recorded-video {
+  max-width: 320px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+}
+
+pre.report-preview {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  overflow-x: auto;
+  max-height: 360px;
+  margin: 0;
+}
+
+.wechat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 200;
+}
+
+.wechat-overlay[hidden] {
+  display: none;
+}
+
+.wechat-card {
+  max-width: 440px;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}

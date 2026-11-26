@@ -1,7 +1,7 @@
 # 话芽镇（Sproutalk）项目现状与交接文档（HANDOFF）
 
 > **更新日期**：2026-11-26
-> **当前阶段**：已完成语言理解引擎（`.scratch/_done/language-engine/`）、对话状态机（`.scratch/_done/dialogue-engine/`）、四种委托规则（`.scratch/_done/quest-rules/`）与真人扮演可玩原型（`.scratch/woz-prototype/`，已转为 `ready-for-human` 待家庭试玩）；下一个可由 Agent 推进的任务是 `.scratch/speech-spike/`。
+> **当前阶段**：已完成阶段 0、语言理解引擎（`.scratch/_done/language-engine/`）、对话状态机（`.scratch/_done/dialogue-engine/`）、四种委托规则（`.scratch/_done/quest-rules/`），并已交付阶段 1 真人扮演原型（`.scratch/woz-prototype/`，`ready-for-human`）与阶段 2 iPad Safari 语音与录屏技术验证页（`.scratch/speech-spike/`，`ready-for-human`）。下一步等待人类完成家庭试玩（`notes.md`）与 iPad 真机实测（`results.md`），随后拆分推进 `.scratch/vertical-slice/`。
 
 ---
 
@@ -30,6 +30,7 @@
 - [`src/quests/`](./src/quests/) & [`src/content/`](./src/content/)：已完成四种小游戏类型（失物招领、魔法小卖部、猜猜我是谁、帮帮忙）、坏脾气龙堵桥大委托（`grand-quest.ts`）、星级与话芽结算（`scoring.ts`）及首区 6 个示范委托配置（`src/content/quests.ts`）。
 - [`src/audio/tts.ts`](./src/audio/tts.ts) & [`src/share/recorder.ts`](./src/share/recorder.ts)：原样保留朗读与录屏能力。
 - [`src/woz/`](./src/woz/)、[`index.html`](./index.html) 与 [`src/main.ts`](./src/main.ts)：已完成阶段 1 几何占位真人扮演可玩原型（轻量 HTML/SVG UI + `TypedSpeechInput` + `speak()` 朗读 + 匿名 JSONL 语料导出 + 家长“用会”摘要弹窗），配 [`e2e/woz.spec.ts`](./e2e/woz.spec.ts) Playwright 端到端测试。
+- [`src/speech-spike/`](./src/speech-spike/) 与 [`speech-spike.html`](./speech-spike.html)：已完成阶段 2 iPad Safari 开放式儿童语音与录屏验证页（接入 `BrowserSpeechInput`、`recognizeOnce`、`understand` 引擎、`recordClip` 与 `results.md` 一键导出），配 [`e2e/speech-spike.spec.ts`](./e2e/speech-spike.spec.ts) 端到端测试。
 
 ---
 
@@ -42,7 +43,7 @@
 1. **`.scratch/_done/language-engine/`**（已完成）：已实现词库（`src/language/lexicon.ts`）、规则式场景语法理解引擎（`src/language/understand.ts`）与 `corpus/*.jsonl` 回归测试框架。
 2. **`.scratch/_done/dialogue-engine/`**（已完成）：已实现回合制对话状态机（`src/dialogue/`）、半懂追问合并、复述生成与三级提示阶梯。
 3. **`.scratch/_done/quest-rules/`**（已完成）：已实现四种小游戏类型（失物招领、魔法小卖部、猜猜我是谁、帮帮忙）与大委托的纯 TS 规则（`src/quests/`）、首区配置（`src/content/`），并补齐 6 套共 230 条语料回归测试。
-4. **`.scratch/woz-prototype/`**（`ready-for-human`）：已完成几何占位真人扮演原型与 Playwright E2E 测试；运行 `npm run dev` 打开 `https://localhost:5173` 即可试玩并导出匿名语料，等待人类按 [`docs/playtest-plan.md`](./docs/playtest-plan.md) 开展 5–10 组家庭试玩并产出 `notes.md`。
-5. **`.scratch/speech-spike/`**（`ready-for-agent` 写测试页 → `ready-for-human` 真机实测，**当前 Agent 下一步**）：在 iPad Safari 上实测开放式儿童语音的多候选关键词槽准确率与录屏分享。
+4. **`.scratch/woz-prototype/`**（`ready-for-human`）：已完成几何占位真人扮演原型与 Playwright E2E 测试；运行 `npm run dev:http` 打开 `http://localhost:5173`（或 `npm run dev` 打开 `https://localhost:5173`）即可试玩并导出匿名语料，等待人类按 [`docs/playtest-plan.md`](./docs/playtest-plan.md) 开展 5–10 组家庭试玩并产出 `notes.md`。
+5. **`.scratch/speech-spike/`**（`ready-for-human`）：已完成 iPad Safari 语音识别与录屏验证页（`npm run dev` 后真机访问 `https://<局域网IP>:5173/speech-spike.html`），等待真机实测并导出 `results.md`。
 6. **`.scratch/naming/`**（`ready-for-human`）& **`.scratch/hosting/`**（`needs-info`）：人类核查"话芽镇 / Sproutalk"商标与应用商店重名、拍板域名与备案方案。
 7. **`.scratch/vertical-slice/`** & **`.scratch/v1-launch/`**（`needs-triage`）：待原型与识别验证通过后拆分推进。
