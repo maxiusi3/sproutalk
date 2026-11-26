@@ -1,5 +1,5 @@
 ---
-labels: [needs-triage]
+labels: [ready-for-human]
 ---
 
 # 第一版（阶段 5 H5）上线总追踪单
@@ -19,3 +19,11 @@ labels: [needs-triage]
 
 - `.scratch/vertical-slice/` 试玩达标；
 - `.scratch/hosting/` 与 `.scratch/naming/` 拍板。
+
+## 实现记录（第一版 H5 功能已就绪，待域名/商标拍板与真机回归）
+
+1. **完整 9 委托首区（Meadow Lane）**：在 [`src/content/quests.ts`](../../src/content/quests.ts) 补齐 `QUEST_LOST_BUNNY`、`QUEST_TREEHOUSE_FRIEND`、`QUEST_RAINY_POSTMAN`，涵盖 2 失物招领 + 2 魔法小卖部 + 2 猜猜我是谁 + 2 帮帮忙 + 1 堵桥大委托（9 地标复苏花朵 + 下雨/飘雪动态场景）。
+2. **家长同意页与验证门槛**：[`src/compliance/consent.ts`](../../src/compliance/consent.ts) 实现两位数加法 Parental Gate 与不开麦“仅打字模式”兜底（按 `docs/compliance.md` 4.3 全清单）。
+3. **本机录屏与 iPad 系统录屏降级引导**：[`src/share/share-clip.ts`](../../src/share/share-clip.ts) + 分享弹窗支持 5 秒片段本机录制与系统分享，并常驻 Control Center 系统录屏指引。
+4. **微信转 Safari 引导与隐私安全聚合埋点**：[`src/telemetry/analytics.ts`](../../src/telemetry/analytics.ts) 仅累计纯数字匿名指标并在家长面板透明预览，严禁上传原音与识别文本。
+5. **端到端验证**：[`e2e/v1-launch.spec.ts`](../../e2e/v1-launch.spec.ts) 已覆盖上述全流程。

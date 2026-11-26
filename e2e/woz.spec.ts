@@ -15,10 +15,21 @@ async function submitUtterance(page: Page, text: string): Promise<void> {
 }
 
 test.describe('Sproutalk WoZ Prototype', () => {
-  test('renders hub with all 6 quests and zero Chinese in game stage', async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('sproutalk_consent_v1')) {
+        localStorage.setItem(
+          'sproutalk_consent_v1',
+          JSON.stringify({ version: 1, mode: 'voice', consentedAt: '2026-11-26T00:00:00.000Z' }),
+        );
+      }
+    });
+  });
+
+  test('renders hub with all 9 quests and zero Chinese in game stage', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('hub-view')).toBeVisible();
-    await expect(page.locator('[data-testid^="quest-card-"]')).toHaveCount(6);
+    await expect(page.locator('[data-testid^="quest-card-"]')).toHaveCount(9);
     await expect(page.getByTestId('hub-total-sprouts')).toContainText('0 Sprouts');
     await assertNoChineseInStage(page);
   });

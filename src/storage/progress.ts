@@ -53,7 +53,7 @@ function defaultMemoryStorage(): StorageLike {
   };
 }
 
-function resolveBrowserStorage(): StorageLike {
+export function resolveBrowserStorage(): StorageLike {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       return window.localStorage;

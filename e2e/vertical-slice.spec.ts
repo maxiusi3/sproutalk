@@ -3,6 +3,17 @@ import { expect, test } from '@playwright/test';
 const HANZI_RE = /[\u4e00-\u9fff]/;
 
 test.describe('Stage 4 Vertical Slice (Phaser 3 + Art + Progress)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('sproutalk_consent_v1')) {
+        localStorage.setItem(
+          'sproutalk_consent_v1',
+          JSON.stringify({ version: 1, mode: 'voice', consentedAt: '2026-11-26T00:00:00.000Z' }),
+        );
+      }
+    });
+  });
+
   test('mounts Phaser canvas, preserves zero-Chinese stage, and persists local progress', async ({ page }) => {
     await page.goto('/');
 
@@ -13,8 +24,8 @@ test.describe('Stage 4 Vertical Slice (Phaser 3 + Art + Progress)', () => {
     expect(box?.width ?? 0).toBeGreaterThan(200);
     expect(box?.height ?? 0).toBeGreaterThan(100);
 
-    // 2. 小镇入口初始复苏进度 0 / 6，且舞台零中文
-    await expect(page.getByTestId('revival-badge')).toContainText('0 / 6 Revived');
+    // 2. 小镇入口初始复苏进度 0 / 9，且舞台零中文
+    await expect(page.getByTestId('revival-badge')).toContainText('0 / 9 Revived');
     expect(await page.locator('#game-stage').innerText()).not.toMatch(HANZI_RE);
 
     // 3. 验证底部音效开关与语音按钮
@@ -34,9 +45,9 @@ test.describe('Stage 4 Vertical Slice (Phaser 3 + Art + Progress)', () => {
 
     // 5. 返回小镇后刷新页面，确认本地进度持久化生效
     await page.getByTestId('finish-back-btn').click();
-    await expect(page.getByTestId('revival-badge')).toContainText('1 / 6 Revived');
+    await expect(page.getByTestId('revival-badge')).toContainText('1 / 9 Revived');
     await page.reload();
-    await expect(page.getByTestId('revival-badge')).toContainText('1 / 6 Revived');
+    await expect(page.getByTestId('revival-badge')).toContainText('1 / 9 Revived');
     await expect(page.getByTestId('hub-total-sprouts')).not.toContainText('0 Sprouts');
 
     // 6. 在家长摘要弹窗重置本地进度
@@ -44,7 +55,7 @@ test.describe('Stage 4 Vertical Slice (Phaser 3 + Art + Progress)', () => {
     await expect(page.getByTestId('parent-summary-modal')).toContainText('全区累计已复苏');
     await page.getByTestId('reset-progress-btn').click();
     await page.getByTestId('close-parent-summary').click();
-    await expect(page.getByTestId('revival-badge')).toContainText('0 / 6 Revived');
+    await expect(page.getByTestId('revival-badge')).toContainText('0 / 9 Revived');
     await expect(page.getByTestId('hub-total-sprouts')).toContainText('0 Sprouts');
   });
 

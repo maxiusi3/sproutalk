@@ -33,7 +33,8 @@ export class QuestScene extends Phaser.Scene implements StageApplier {
   private partnerActor?: Phaser.GameObjects.Container;
   private partnerAura?: Phaser.GameObjects.Arc;
   private sproutStrip?: Phaser.GameObjects.Container;
-  private snowParticles: Phaser.GameObjects.Arc[] = [];
+  private weatherParticles: Phaser.GameObjects.Shape[] = [];
+  private weatherMode: 'none' | 'snow' | 'rain' = 'none';
   private currentQuestKey = '';
 
   constructor() {
@@ -41,7 +42,8 @@ export class QuestScene extends Phaser.Scene implements StageApplier {
   }
 
   create(): void {
-    this.snowParticles = [];
+    this.weatherParticles = [];
+    this.weatherMode = 'none';
     this.currentQuestKey = '';
 
     this.backdropImage = this.add.image(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, 'town-meadow');
@@ -103,10 +105,14 @@ export class QuestScene extends Phaser.Scene implements StageApplier {
       });
     }
 
-    // 帮帮忙寒冷 vs 暖阳切换
-    const isColdBakery =
-      state.gameType === 'lend_a_hand' && !state.completed;
-    this.syncSnowflakes(isColdBakery);
+    // 帮帮忙寒冷/下雨 vs 暖阳切换
+    const desiredWeather: 'none' | 'snow' | 'rain' =
+      state.viewState.gameType === 'lend_a_hand' && !state.completed
+        ? state.viewState.need === 'nature:rain'
+          ? 'rain'
+          : 'snow'
+        : 'none';
+    this.syncWeatherParticles(desiredWeather);
 
     if (this.warmSunGlow) {
       const targetGlow = state.completed && state.gameType === 'lend_a_hand' ? 0.36 : 0;
@@ -297,32 +303,39 @@ export class QuestScene extends Phaser.Scene implements StageApplier {
     }
   }
 
-  private syncSnowflakes(active: boolean): void {
-    if (!active) {
-      for (const flake of this.snowParticles) {
-        this.tweens.killTweensOf(flake);
-        flake.destroy();
-      }
-      this.snowParticles = [];
+  private syncWeatherParticles(mode: 'none' | 'snow' | 'rain'): void {
+    if (this.weatherMode === mode && (mode === 'none' || this.weatherParticles.length > 0)) {
       return;
     }
 
-    if (this.snowParticles.length > 0) return;
-    for (let i = 0; i < 18; i += 1) {
+    for (const particle of this.weatherParticles) {
+      this.tweens.killTweensOf(particle);
+      particle.destroy();
+    }
+    this.weatherParticles = [];
+    this.weatherMode = mode;
+
+    if (mode === 'none') return;
+
+    const count = mode === 'rain' ? 22 : 18;
+    for (let i = 0; i < count; i += 1) {
       const x = Phaser.Math.Between(20, STAGE_WIDTH - 20);
       const y = Phaser.Math.Between(-20, STAGE_HEIGHT - 20);
-      const flake = this.add.circle(x, y, Phaser.Math.Between(2, 4), 0xffffff, 0.8);
-      this.snowParticles.push(flake);
+      const particle =
+        mode === 'rain'
+          ? this.add.rectangle(x, y, 2, 12, 0x60a5fa, 0.78)
+          : this.add.circle(x, y, Phaser.Math.Between(2, 4), 0xffffff, 0.8);
+      this.weatherParticles.push(particle);
       this.tweens.add({
-        targets: flake,
-        y: STAGE_HEIGHT + 12,
-        x: x + Phaser.Math.Between(-24, 24),
-        duration: Phaser.Math.Between(2200, 3800),
+        targets: particle,
+        y: STAGE_HEIGHT + 14,
+        x: x + (mode === 'rain' ? -14 : Phaser.Math.Between(-24, 24)),
+        duration: mode === 'rain' ? Phaser.Math.Between(900, 1400) : Phaser.Math.Between(2200, 3800),
         repeat: -1,
-        delay: i * 110,
+        delay: i * 90,
         onRepeat: () => {
-          flake.y = -8;
-          flake.x = Phaser.Math.Between(20, STAGE_WIDTH - 20);
+          particle.y = -10;
+          particle.x = Phaser.Math.Between(20, STAGE_WIDTH - 20);
         },
       });
     }

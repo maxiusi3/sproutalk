@@ -196,11 +196,15 @@ export function renderQuestVisualStage(
     }
 
     case 'lend_a_hand': {
-      const isCold = !viewState.lastGivenItem || !['clothing:scarf', 'clothing:coat', 'food:soup'].includes(viewState.lastGivenItem);
-      const warmSet = new Set(['clothing:scarf', 'clothing:coat', 'food:soup']);
+      const isRain = viewState.need === 'nature:rain';
+      const helpfulItems = isRain
+        ? ['clothing:umbrella', 'clothing:raincoat', 'clothing:boots']
+        : ['clothing:scarf', 'clothing:coat', 'food:soup'];
+      const helpfulSet = new Set(helpfulItems);
+      const stillNeedsHelp = !viewState.lastGivenItem || !helpfulSet.has(viewState.lastGivenItem);
       const itemsHtml = viewState.backpackItems
         .map((itemId) => {
-          const highlight = highlightCue && warmSet.has(itemId);
+          const highlight = highlightCue && helpfulSet.has(itemId);
           return `<div class="backpack-item ${highlight ? 'hint-highlight' : ''}" data-testid="backpack-item-${escapeHtml(itemId)}">
             ${renderItemSvg(itemId)}
             <div class="card-title">${escapeHtml(formatConceptLabel(itemId))}</div>
@@ -216,9 +220,17 @@ export function renderQuestVisualStage(
           </div>`
         : '<div class="last-given" data-testid="last-given-item">Choose something in your backpack and offer it in English!</div>';
 
+      const statusText = isRain
+        ? stillNeedsHelp
+          ? 'Raindrops! Postman Leo is getting soaked!'
+          : 'Dry & smiling! Postman Leo is ready to deliver!'
+        : stillNeedsHelp
+          ? 'Snowflakes! Baker Pip is shivering!'
+          : 'Warm & cozy! Baker Pip feels great!';
+
       return `<div class="lend-hand-layout">
-        <div class="resident-status-banner ${isCold ? 'status-cold' : 'status-warm'}">
-          <span>${isCold ? 'Snowflakes! Baker Pip is shivering!' : 'Warm & cozy! Baker Pip feels great!'}</span>
+        <div class="resident-status-banner ${stillNeedsHelp ? 'status-cold' : 'status-warm'}">
+          <span>${statusText}</span>
           ${givenHtml}
         </div>
         <div class="panel-heading">Your Backpack</div>

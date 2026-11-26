@@ -42,8 +42,8 @@ describe('FIRST_DISTRICT_QUESTS content validation', () => {
     expect(unknownIds).toEqual([]);
   });
 
-  it('provides non-empty titles, opening lines, and 3-stage hints for all 6 quests', () => {
-    expect(FIRST_DISTRICT_QUESTS).toHaveLength(6);
+  it('provides non-empty titles, opening lines, and 3-stage hints for all 9 quests', () => {
+    expect(FIRST_DISTRICT_QUESTS).toHaveLength(9);
     for (const q of FIRST_DISTRICT_QUESTS) {
       expect(q.title.length).toBeGreaterThan(0);
       expect(q.openingLine.length).toBeGreaterThan(0);

@@ -140,6 +140,22 @@ export function renderPetSvg(pet: PetCandidate): string {
       <ellipse cx="45" cy="55" rx="6" ry="4" fill="#2b2d42"/>
       <path d="M40 62 Q45 66 50 62" stroke="#2b2d42" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     `;
+  } else if (species === 'animal:rabbit') {
+    body = `
+      <ellipse cx="34" cy="24" rx="7" ry="17" fill="${fill}" stroke="#2b2d42" stroke-width="2.5"/>
+      <ellipse cx="56" cy="24" rx="7" ry="17" fill="${fill}" stroke="#2b2d42" stroke-width="2.5"/>
+      <circle cx="45" cy="54" r="22" fill="${fill}" stroke="#2b2d42" stroke-width="2.8"/>
+      <circle cx="37" cy="50" r="3.5" fill="#2b2d42"/>
+      <circle cx="53" cy="50" r="3.5" fill="#2b2d42"/>
+      <circle cx="45" cy="56" r="3.5" fill="#ff758f"/>
+    `;
+  } else if (species === 'animal:duck') {
+    body = `
+      <circle cx="45" cy="48" r="24" fill="${fill}" stroke="#2b2d42" stroke-width="2.8"/>
+      <circle cx="36" cy="42" r="3.5" fill="#2b2d42"/>
+      <circle cx="54" cy="42" r="3.5" fill="#2b2d42"/>
+      <ellipse cx="45" cy="54" rx="11" ry="6" fill="#f77f00" stroke="#2b2d42" stroke-width="2.2"/>
+    `;
   } else {
     body = `
       <circle cx="31" cy="31" r="9" fill="${fill}" stroke="#2b2d42" stroke-width="2.5"/>
@@ -192,6 +208,53 @@ export function renderCreatureSvg(creature: CreatureProfile): string {
       <circle cx="37" cy="50" r="3.5" fill="#2b2d42"/>
       <circle cx="53" cy="50" r="3.5" fill="#2b2d42"/>
       <circle cx="45" cy="56" r="3.5" fill="#ff758f"/>
+    </svg>`;
+  }
+
+  if (creature.species === 'animal:owl') {
+    return `<svg viewBox="0 0 90 90" width="84" height="84" aria-hidden="true">
+      <polygon points="24,28 20,14 36,24" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.4"/>
+      <polygon points="66,28 70,14 54,24" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.4"/>
+      <ellipse cx="45" cy="50" rx="24" ry="26" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.8"/>
+      <circle cx="35" cy="43" r="8" fill="#ffffff" stroke="#2b2d42" stroke-width="2.2"/>
+      <circle cx="55" cy="43" r="8" fill="#ffffff" stroke="#2b2d42" stroke-width="2.2"/>
+      <circle cx="35" cy="43" r="3.5" fill="#2b2d42"/>
+      <circle cx="55" cy="43" r="3.5" fill="#2b2d42"/>
+      <polygon points="45,48 40,56 50,56" fill="#f4c95d" stroke="#2b2d42" stroke-width="2"/>
+    </svg>`;
+  }
+
+  if (creature.species === 'animal:monkey') {
+    return `<svg viewBox="0 0 90 90" width="84" height="84" aria-hidden="true">
+      <circle cx="19" cy="44" r="9" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.4"/>
+      <circle cx="71" cy="44" r="9" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.4"/>
+      <circle cx="45" cy="48" r="24" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.8"/>
+      <ellipse cx="45" cy="54" rx="16" ry="12" fill="#f3d5b5"/>
+      <circle cx="36" cy="42" r="3.5" fill="#2b2d42"/>
+      <circle cx="54" cy="42" r="3.5" fill="#2b2d42"/>
+      <path d="M37 56 Q45 62 53 56" stroke="#2b2d42" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  if (creature.species === 'animal:penguin') {
+    return `<svg viewBox="0 0 90 90" width="84" height="84" aria-hidden="true">
+      <ellipse cx="45" cy="50" rx="23" ry="27" fill="#343a40" stroke="#2b2d42" stroke-width="2.8"/>
+      <ellipse cx="45" cy="54" rx="15" ry="20" fill="#ffffff"/>
+      <circle cx="37" cy="39" r="3.5" fill="#2b2d42"/>
+      <circle cx="53" cy="39" r="3.5" fill="#2b2d42"/>
+      <polygon points="45,44 39,51 51,51" fill="#f77f00" stroke="#2b2d42" stroke-width="2"/>
+    </svg>`;
+  }
+
+  if (creature.species === 'animal:bear') {
+    return `<svg viewBox="0 0 90 90" width="84" height="84" aria-hidden="true">
+      <circle cx="24" cy="27" r="10" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.5"/>
+      <circle cx="66" cy="27" r="10" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.5"/>
+      <circle cx="45" cy="50" r="25" fill="${mainColor}" stroke="#2b2d42" stroke-width="2.8"/>
+      <ellipse cx="45" cy="56" rx="11" ry="8" fill="#f3d5b5"/>
+      <circle cx="35" cy="43" r="3.5" fill="#2b2d42"/>
+      <circle cx="55" cy="43" r="3.5" fill="#2b2d42"/>
+      <ellipse cx="45" cy="53" rx="4.5" ry="3" fill="#2b2d42"/>
     </svg>`;
   }
 
@@ -262,6 +325,25 @@ export function renderItemSvg(conceptId: string): string {
         <rect x="14" y="24" width="36" height="22" rx="10" fill="#bde0fe" stroke="#2b2d42" stroke-width="2.5"/>
         <circle cx="46" cy="16" r="5" fill="#e0fbfc" stroke="#4ea8de" stroke-width="2"/>
         <circle cx="22" cy="14" r="3.5" fill="#e0fbfc" stroke="#4ea8de" stroke-width="2"/>
+      </svg>`;
+    case 'clothing:umbrella':
+      return `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+        <path d="M10 34 A22 22 0 0 1 54 34 Z" fill="#4ea8de" stroke="#2b2d42" stroke-width="2.5"/>
+        <path d="M32 34 V50 A5 5 0 0 1 22 50" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    case 'clothing:raincoat':
+      return `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+        <polygon points="20,14 44,14 54,32 46,36 44,54 20,54 18,36 10,32" fill="#f4c95d" stroke="#2b2d42" stroke-width="2.5"/>
+        <line x1="32" y1="16" x2="32" y2="54" stroke="#2b2d42" stroke-width="2"/>
+      </svg>`;
+    case 'clothing:boots':
+      return `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+        <path d="M18 14 H32 V42 H46 V52 H18 Z" fill="#6ab04c" stroke="#2b2d42" stroke-width="2.5"/>
+      </svg>`;
+    case 'toy:kite':
+      return `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+        <polygon points="32,8 50,26 32,46 14,26" fill="#ff758f" stroke="#2b2d42" stroke-width="2.5"/>
+        <path d="M32 46 Q38 52 30 58" fill="none" stroke="#2b2d42" stroke-width="2.2"/>
       </svg>`;
     default:
       return `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">

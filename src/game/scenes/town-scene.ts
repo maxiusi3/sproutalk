@@ -19,12 +19,15 @@ const ART_ASSETS: readonly { key: string; url: string }[] = [
 ];
 
 const LANDMARK_COORDS: readonly { x: number; y: number }[] = [
-  { x: 155, y: 185 },
-  { x: 350, y: 152 },
-  { x: 475, y: 196 },
-  { x: 605, y: 162 },
-  { x: 750, y: 148 },
-  { x: 845, y: 205 },
+  { x: 115, y: 185 },
+  { x: 205, y: 165 },
+  { x: 315, y: 152 },
+  { x: 420, y: 188 },
+  { x: 525, y: 158 },
+  { x: 630, y: 192 },
+  { x: 735, y: 150 },
+  { x: 820, y: 195 },
+  { x: 895, y: 168 },
 ];
 
 export class TownScene extends Phaser.Scene implements StageApplier {
