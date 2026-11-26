@@ -1,5 +1,5 @@
 ---
-labels: [ready-for-agent]
+labels: [ready-for-human]
 ---
 
 # 真人扮演（WoZ）可玩原型与第一轮儿童试玩
@@ -23,3 +23,9 @@ labels: [ready-for-agent]
 - 4 个委托均可完整通关、触发误会与追问、展示话芽增长；
 - Playwright 端到端测试与 `npx tsc --noEmit && npx vitest run && npx vite build` 全通过；
 - 人类试玩完成并产出 `notes.md` 与首批真实儿童语料。
+
+## 实现记录（已就绪待人类试玩）
+
+- **启动试玩**：运行 `npm run dev`，打开 `https://localhost:5173`（支持桌面浏览器与局域网 iPad）。
+- **页面结构**：上方 `#game-stage` 严格全英文，包含小镇入口（6 个首区委托，含全部 4 种小游戏类型与坏脾气龙堵桥大委托）、几何占位 SVG、信息差线索卡、三级提示阶梯、搞笑误会与星级/话芽结算；底部 `#woz-operator-dock` 为大人测试控制台（接入 `TypedSpeechInput`，支持回车代输、一键“沉默 5s”触发提示、TTS 朗读开关、“家长摘要”看四项“用会”指标、“导出语料”下载匿名 JSONL）。
+- **端到端测试**：`npm run test:e2e`（`e2e/woz.spec.ts`）已覆盖小镇入口零中文校验、4 种小游戏类型与大委托通关、搞笑误会、追问补全与三级提示阶梯。
