@@ -1,8 +1,8 @@
-import './woz/styles.css';
-import { mountWozApp } from './woz/app';
+import './game/styles.css';
+import { mountSproutalkApp } from './game/app';
 
 const app = document.getElementById('app');
 if (app) {
-  mountWozApp(app);
+  mountSproutalkApp(app);
   app.dataset.ready = 'true';
 }
