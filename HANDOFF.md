@@ -1,7 +1,8 @@
 # 话芽镇（Sproutalk）项目现状与交接文档（HANDOFF）
 
-> **更新日期**：2026-11-27
-> **当前阶段**：已完成全部前置工程模块与阶段 5 第一版 H5 代码交付（`.scratch/v1-launch/`，`ready-for-human`：9 委托首区、家长同意与算术门槛、不开麦兜底、本机录屏与 iPad 系统录屏降级引导、微信转 Safari 引导、纯数字匿名聚合埋点）。下一步等待人类完成真机实测（`results.md`）、家庭试玩（`notes.md`）、商标核查与域名 ICP 备案后正式发布。
+> **更新日期**：2026-11-29
+> **当前阶段**：已完成全部前置工程模块与阶段 5 第一版 H5 代码交付（`.scratch/v1-launch/`），已发布至 Vercel 生产环境并完成线上真人模拟浏览测试与 13 条 Playwright 端到端回归，已合并回 `main` 主分支。
+> **线上体验地址**：https://sproutalk.vercel.app/ （iPad 语音与录屏验证页：https://sproutalk.vercel.app/speech-spike.html ）
 
 ---
 
