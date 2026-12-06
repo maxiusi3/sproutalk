@@ -2,6 +2,7 @@
 
 import Phaser from 'phaser';
 import { FIRST_DISTRICT_QUESTS } from '../../content/quests';
+import { THEME_COLORS } from '../theme';
 import {
   STAGE_HEIGHT,
   STAGE_STATE_KEY,
@@ -55,7 +56,7 @@ export class TownScene extends Phaser.Scene implements StageApplier {
       const scale = Math.max(STAGE_WIDTH / bg.width, STAGE_HEIGHT / bg.height);
       bg.setScale(scale);
     } else {
-      this.add.rectangle(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, STAGE_WIDTH, STAGE_HEIGHT, 0xdcead2);
+      this.add.rectangle(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, STAGE_WIDTH, STAGE_HEIGHT, THEME_COLORS.meadowBg);
     }
 
     // 沉寂薄雾遮罩：0 复苏时呈柔和雾霭，随完成度平滑退散
@@ -64,7 +65,7 @@ export class TownScene extends Phaser.Scene implements StageApplier {
       STAGE_HEIGHT / 2,
       STAGE_WIDTH,
       STAGE_HEIGHT,
-      0xd9ded5,
+      THEME_COLORS.dormantMist,
       0.56,
     );
 
@@ -115,9 +116,9 @@ export class TownScene extends Phaser.Scene implements StageApplier {
 
       const revived = completedSet.has(quest.questId);
       if (revived) {
-        const halo = this.add.circle(0, 0, 22, 0xffd166, 0.45);
-        const pot = this.add.circle(0, 10, 9, 0x52b788);
-        const stem = this.add.rectangle(0, -1, 4, 18, 0x2d6a4f);
+        const halo = this.add.circle(0, 0, 22, THEME_COLORS.honeyGold, 0.45);
+        const pot = this.add.circle(0, 10, 9, THEME_COLORS.sproutPot);
+        const stem = this.add.rectangle(0, -1, 4, 18, THEME_COLORS.sproutStem);
         const leafLeft = this.add.ellipse(-7, -9, 12, 7, 0x74c69d);
         leafLeft.setAngle(-28);
         const leafRight = this.add.ellipse(7, -11, 12, 7, 0x52b788);

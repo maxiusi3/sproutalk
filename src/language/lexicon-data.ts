@@ -1,7 +1,7 @@
 // 第一版标准词库数据：完整收录 docs/lexicon.md 的 403 个语义概念（17 个细分类别）。
 // 所有字符串均按 normalize.ts 规范保存（小写、去撇号、多词以单空格分隔）。
 
-import type { Concept, ConceptCategory } from './types';
+import type { Concept, ConceptCategory, ConceptId } from './types';
 
 interface ConceptOptions {
   plural?: string;
@@ -13,7 +13,7 @@ interface ConceptOptions {
 }
 
 function c(
-  id: string,
+  id: ConceptId,
   category: ConceptCategory,
   canonical: string,
   opts: ConceptOptions = {},

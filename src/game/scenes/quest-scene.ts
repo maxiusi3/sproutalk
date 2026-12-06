@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import type { GameType } from '../../language/types';
 import type { ReactionMood } from '../../quests/types';
+import { THEME_COLORS } from '../theme';
 import {
   STAGE_HEIGHT,
   STAGE_STATE_KEY,
@@ -52,14 +53,14 @@ export class QuestScene extends Phaser.Scene implements StageApplier {
       STAGE_HEIGHT / 2,
       STAGE_WIDTH,
       STAGE_HEIGHT,
-      0xd9ded5,
+      THEME_COLORS.dormantMist,
       0.24,
     );
-    this.warmSunGlow = this.add.circle(STAGE_WIDTH * 0.28, 60, 120, 0xffd166, 0);
+    this.warmSunGlow = this.add.circle(STAGE_WIDTH * 0.28, 60, 120, THEME_COLORS.honeyGold, 0);
 
     // 居民与伙伴演员占位容器
     this.residentActor = this.add.container(220, 175);
-    this.partnerAura = this.add.circle(STAGE_WIDTH - 150, 165, 34, 0xffd166, 0);
+    this.partnerAura = this.add.circle(STAGE_WIDTH - 150, 165, 34, THEME_COLORS.honeyGold, 0);
     this.partnerActor = this.add.container(STAGE_WIDTH - 150, 165);
     this.buildPartnerActor();
 

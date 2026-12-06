@@ -19,9 +19,11 @@ export type ConceptCategory =
   | 'preposition'
   | 'polite';
 
+export type ConceptId = `${string}:${string}`;
+
 export interface Concept {
   /** 全局唯一概念 ID，格式 "<category>:<slug>"，例如 "animal:cat"、"color:red"。 */
-  id: string;
+  id: ConceptId;
   category: ConceptCategory;
   /** 标准英文单数/原形（用于复述生成）。 */
   canonical: string;

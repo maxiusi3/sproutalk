@@ -1,5 +1,7 @@
 // 阶段 4 绘本风柔和 WebAudio 合成音效：无外部音频资源依赖，零刺耳错误嗡鸣。
 
+export const MAX_SFX_GAIN = 0.18;
+
 let sfxEnabled = true;
 
 type AudioCtxCtor = typeof AudioContext;
@@ -35,7 +37,7 @@ function playNotes(
     for (const n of notes) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const peak = n.gain ?? 0.12;
+      const peak = Math.min(MAX_SFX_GAIN, Math.max(0.001, n.gain ?? 0.12));
       osc.type = n.type ?? 'triangle';
       osc.frequency.setValueAtTime(n.freq, now + n.delay);
       gain.gain.setValueAtTime(0.001, now + n.delay);
@@ -77,7 +79,7 @@ export function playFunnyBoing(): void {
     osc.frequency.setValueAtTime(340, now);
     osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
     osc.frequency.exponentialRampToValueAtTime(390, now + 0.28);
-    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.setValueAtTime(Math.min(MAX_SFX_GAIN, 0.11), now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
     osc.connect(gain);
     gain.connect(ctx.destination);
