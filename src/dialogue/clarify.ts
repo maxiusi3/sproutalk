@@ -1,4 +1,4 @@
-// 半懂追问生成器：严格按照 docs/scene-grammar.md 第六章生成自然英文追问句。
+// 半懂追问生成器：根据缺失词槽生成自然英文追问句。
 
 import { createLexiconIndex, type LexiconIndex } from '../language/lexicon';
 import type { IntentId, SceneCandidate, SceneGrammar } from '../language/types';

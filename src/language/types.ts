@@ -1,4 +1,4 @@
-// 语言理解与场景语法核心类型定义，对应 docs/scene-grammar.md 第九章。
+// 语言理解与场景语法核心类型定义。
 
 export type ConceptCategory =
   | 'color'

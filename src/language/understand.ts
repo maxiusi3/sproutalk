@@ -1,4 +1,4 @@
-// 规则式场景语法理解引擎入口，严格遵循 docs/scene-grammar.md 第二至八章。
+// 规则式场景语法理解引擎入口：离线、确定、纯 TypeScript 实现。
 // 纯 TypeScript，确定性输出，不依赖浏览器与大模型。
 
 import { BUSINESS_INTENTS } from './constants';

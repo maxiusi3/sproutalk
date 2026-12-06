@@ -1,7 +1,7 @@
 // 委托业务规则统一类型与会话接口，不依赖渲染层。
 
 import type { DialogueSummary, DialogueTurnOutcome } from '../dialogue/types';
-import type { Alternative, GameType, HintLadder, SceneGrammar } from '../language/types';
+import type { Alternative, ConceptId, GameType, HintLadder, SceneGrammar } from '../language/types';
 
 export type QuestStatus = 'active' | 'completed';
 
@@ -160,10 +160,10 @@ export interface LendAHandConfig {
   title: string;
   residentName: string;
   openingLine: string;
-  need: string;
+  need: ConceptId;
   requiredTrait: string;
   neededHint: string;
-  backpackItems: readonly string[];
+  backpackItems: readonly ConceptId[];
   funnyReactions: Readonly<Record<string, string>>;
   vocabulary: readonly string[];
   hints: HintLadder;

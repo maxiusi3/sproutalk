@@ -1,4 +1,4 @@
-// 纯本地学习进度与“用会”指标持久化（遵守 docs/compliance.md：不存储原音或 PII）。
+// 纯本地学习进度与“用会”指标持久化（不存储原音、原始对话文本或 PII）。
 
 import type { QuestCompletion } from '../quests/types';
 

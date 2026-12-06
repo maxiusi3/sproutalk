@@ -216,15 +216,26 @@ const FORBIDDEN_PENALTY_IDS = new Set([
 const HANZI_RE = /[\u4e00-\u9fff]/;
 const BANNED_CODE_TERMS = [
   /\bjustalk\b/i,
+  /\bNPC\b/,
   /僵尸/,
   /唱儿歌/,
   /防御塔/,
   /歌句/,
   /跟读打分/,
   /扣血/,
+  /扣分/,
+  /惩罚/,
+  /打分/,
   /金币/,
+  /关卡/,
+  /做题/,
   /应试英语/,
+  /背会/,
+  /学生/,
+  /成绩/,
+  /分数/,
 ];
+const HARDCODED_RENDERER_RESIDENTS = /\b(Baker Pip|Postman Leo)\b/;
 
 function isEnglishOnlyModule(r) {
   return (
@@ -329,7 +340,20 @@ for (const file of prodTsFiles) {
           fail('banned-legacy-term', r, `string literal matched forbidden term ${re}`);
         }
       }
+      if (r === 'src/woz/stage-renderers.ts' && HARDCODED_RENDERER_RESIDENTS.test(tok.value)) {
+        fail(
+          'data-driven-stage-renderer',
+          r,
+          `hardcoded resident name "${tok.value}" — read config.residentName instead`,
+        );
+      }
     }
+  }
+
+  // No dangling references to deleted docs/*.md inside src/ comments or code
+  const danglingDoc = raw.match(/docs\/[a-z0-9_/-]+\.md/i);
+  if (danglingDoc && !fs.existsSync(path.join(ROOT, danglingDoc[0]))) {
+    fail('no-dangling-doc-ref', r, `references deleted doc "${danglingDoc[0]}"`);
   }
 }
 

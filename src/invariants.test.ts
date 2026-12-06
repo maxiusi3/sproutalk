@@ -20,6 +20,10 @@ import { createQuestSession } from './quests';
 import { computeStars, sproutsForTurn } from './quests/scoring';
 import { createProgressStore, type StorageLike } from './storage/progress';
 import { createTelemetryStore } from './telemetry/analytics';
+import { computeLandmarkCoords } from './game/layout';
+import { STAGE_HEIGHT, STAGE_WIDTH } from './game/types';
+import { renderQuestVisualStage } from './woz/stage-renderers';
+import { renderItemSvg } from './woz/svg-art';
 
 function memoryStorage(): { storage: StorageLike; dump(): Record<string, string> } {
   const map = new Map<string, string>();
@@ -255,6 +259,63 @@ describe('Executable Repo Invariants', () => {
           }
         }
       }
+    });
+  });
+
+  describe('Data-Driven UI & Stage Rendering Regressions (from ablation failure modes)', () => {
+    it('renders every quest stage and backpack item dynamically with zero Chinese', () => {
+      for (const q of FIRST_DISTRICT_QUESTS) {
+        const session = createQuestSession(q);
+        const html = renderQuestVisualStage(session.getViewState(), q, true);
+        expect(html.length).toBeGreaterThan(0);
+        expect(containsChinese(html), `${q.questId} stage HTML`).toBe(false);
+
+        if (q.gameType === 'lend_a_hand') {
+          expect(html).toContain(q.residentName);
+          for (const itemId of q.backpackItems) {
+            const svg = renderItemSvg(itemId);
+            expect(svg).toContain('<svg');
+            expect(containsChinese(svg)).toBe(false);
+          }
+        }
+      }
+    });
+
+    it('derives lend_a_hand helpful highlights and resident name dynamically for new traits', () => {
+      const syntheticQuest = {
+        questId: 'lend_a_hand_synthetic',
+        gameType: 'lend_a_hand' as const,
+        title: 'Help the Sleepy Camper',
+        residentName: 'Camper Sam',
+        openingLine: 'Yawn! I am so sleepy!',
+        need: 'feel:sleepy' as const,
+        requiredTrait: 'rest_gear',
+        neededHint: 'something to rest with',
+        backpackItems: ['item:pillow', 'toy:drum'] as const,
+        funnyReactions: { 'toy:drum': 'Boom! Too loud for a nap!' },
+        vocabulary: ['feel:sleepy', 'item:pillow', 'toy:drum'],
+        hints: { visualCueId: 'cue_sleepy', keywords: ['pillow'], modelSentence: "Here's a pillow." },
+      };
+      const session = createQuestSession(syntheticQuest);
+      const html = renderQuestVisualStage(session.getViewState(), syntheticQuest, true);
+      expect(html).toContain('Camper Sam');
+      expect(html).toContain('backpack-item hint-highlight" data-testid="backpack-item-item:pillow"');
+      expect(html).not.toContain('backpack-item hint-highlight" data-testid="backpack-item-toy:drum"');
+      expect(containsChinese(html)).toBe(false);
+    });
+
+    it('computes in-bounds town landmark spacing for arbitrary quest counts', () => {
+      for (const count of [1, 9, 10, 15]) {
+        const coords = computeLandmarkCoords(count);
+        expect(coords).toHaveLength(count);
+        for (const pt of coords) {
+          expect(pt.x).toBeGreaterThan(0);
+          expect(pt.x).toBeLessThan(STAGE_WIDTH);
+          expect(pt.y).toBeGreaterThan(0);
+          expect(pt.y).toBeLessThan(STAGE_HEIGHT);
+        }
+      }
+      expect(computeLandmarkCoords(0)).toEqual([]);
     });
   });
 });

@@ -106,12 +106,14 @@ export class QuestScene extends Phaser.Scene implements StageApplier {
       });
     }
 
-    // 帮帮忙寒冷/下雨 vs 暖阳切换
+    // 帮帮忙寒冷/下雨 vs 暖阳切换（仅 feel:cold 飘雪、nature:rain 下雨）
     const desiredWeather: 'none' | 'snow' | 'rain' =
       state.viewState.gameType === 'lend_a_hand' && !state.completed
         ? state.viewState.need === 'nature:rain'
           ? 'rain'
-          : 'snow'
+          : state.viewState.need === 'feel:cold'
+            ? 'snow'
+            : 'none'
         : 'none';
     this.syncWeatherParticles(desiredWeather);
 

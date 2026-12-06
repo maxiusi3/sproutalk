@@ -1,4 +1,4 @@
-// 语音输入：游戏获取识别候选文本的唯一接口。见 docs/adr/0002-browser-speech-first-behind-seam.md。
+// 语音输入：游戏获取识别候选文本的唯一接口（隔离浏览器 Web Speech API）。
 
 export interface ListenHints {
   /** 当前场景可能出现的词，供识别器偏置（浏览器实现可忽略）。 */

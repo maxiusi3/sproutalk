@@ -1,6 +1,8 @@
 // 四种小游戏类型与大委托的主舞台渲染器：严格全英文输出。
 
+import { createLexiconIndex } from '../language/lexicon';
 import type {
+  LendAHandConfig,
   LostAndFoundConfig,
   QuestConfig,
   QuestViewState,
@@ -15,6 +17,8 @@ import {
   renderPetSvg,
   renderResidentSvg,
 } from './svg-art';
+
+const LEXICON_INDEX = createLexiconIndex();
 
 function escapeHtml(value: string): string {
   return value
@@ -196,11 +200,14 @@ export function renderQuestVisualStage(
     }
 
     case 'lend_a_hand': {
-      const isRain = viewState.need === 'nature:rain';
-      const helpfulItems = isRain
-        ? ['clothing:umbrella', 'clothing:raincoat', 'clothing:boots']
-        : ['clothing:scarf', 'clothing:coat', 'food:soup'];
-      const helpfulSet = new Set(helpfulItems);
+      const lahConfig = config.gameType === 'lend_a_hand' ? (config as LendAHandConfig) : undefined;
+      const requiredTrait = lahConfig?.requiredTrait;
+      const residentName = lahConfig?.residentName ?? 'Resident';
+      const helpfulSet = new Set(
+        viewState.backpackItems.filter((itemId) =>
+          requiredTrait ? LEXICON_INDEX.get(itemId)?.traits?.[requiredTrait] === true : false,
+        ),
+      );
       const stillNeedsHelp = !viewState.lastGivenItem || !helpfulSet.has(viewState.lastGivenItem);
       const itemsHtml = viewState.backpackItems
         .map((itemId) => {
@@ -220,17 +227,18 @@ export function renderQuestVisualStage(
           </div>`
         : '<div class="last-given" data-testid="last-given-item">Choose something in your backpack and offer it in English!</div>';
 
-      const statusText = isRain
-        ? stillNeedsHelp
-          ? 'Raindrops! Postman Leo is getting soaked!'
-          : 'Dry & smiling! Postman Leo is ready to deliver!'
-        : stillNeedsHelp
-          ? 'Snowflakes! Baker Pip is shivering!'
-          : 'Warm & cozy! Baker Pip feels great!';
+      const needLabel = formatConceptLabel(viewState.need);
+      const statusText = stillNeedsHelp
+        ? viewState.need === 'nature:rain'
+          ? `Raindrops! ${residentName} is getting soaked!`
+          : viewState.need === 'feel:cold'
+            ? `Snowflakes! ${residentName} is shivering!`
+            : `${residentName} feels ${needLabel} and needs help!`
+        : `${residentName} feels great and smiles!`;
 
       return `<div class="lend-hand-layout">
         <div class="resident-status-banner ${stillNeedsHelp ? 'status-cold' : 'status-warm'}">
-          <span>${statusText}</span>
+          <span>${escapeHtml(statusText)}</span>
           ${givenHtml}
         </div>
         <div class="panel-heading">Your Backpack</div>

@@ -2,6 +2,7 @@
 
 import Phaser from 'phaser';
 import { FIRST_DISTRICT_QUESTS } from '../../content/quests';
+import { computeLandmarkCoords } from '../layout';
 import { THEME_COLORS } from '../theme';
 import {
   STAGE_HEIGHT,
@@ -19,17 +20,7 @@ const ART_ASSETS: readonly { key: string; url: string }[] = [
   { key: 'bg-bakery', url: './assets/art/bg-bakery.png' },
 ];
 
-const LANDMARK_COORDS: readonly { x: number; y: number }[] = [
-  { x: 115, y: 185 },
-  { x: 205, y: 165 },
-  { x: 315, y: 152 },
-  { x: 420, y: 188 },
-  { x: 525, y: 158 },
-  { x: 630, y: 192 },
-  { x: 735, y: 150 },
-  { x: 820, y: 195 },
-  { x: 895, y: 168 },
-];
+// Town landmark coordinates are computed dynamically by computeLandmarkCoords().
 
 export class TownScene extends Phaser.Scene implements StageApplier {
   private mistVeil?: Phaser.GameObjects.Rectangle;
@@ -69,9 +60,9 @@ export class TownScene extends Phaser.Scene implements StageApplier {
       0.56,
     );
 
-    // 在小镇 6 个地标位置预置芽苞容器
-    for (let i = 0; i < FIRST_DISTRICT_QUESTS.length; i += 1) {
-      const coord = LANDMARK_COORDS[i] ?? { x: 140 + i * 130, y: 185 };
+    // 在小镇地标位置预置芽苞容器
+    const coords = computeLandmarkCoords(FIRST_DISTRICT_QUESTS.length);
+    for (const coord of coords) {
       const container = this.add.container(coord.x, coord.y);
       this.landmarkContainers.push(container);
     }

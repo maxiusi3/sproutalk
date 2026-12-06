@@ -1,27 +1,18 @@
 # 话芽镇（Sproutalk）
 
-一款让 6–10 岁玩家在 iPad 上通过**说英语与居民交流**来解决问题的网页游戏。开发者完全依靠 AI 写代码。
+6–10 岁玩家在 iPad 上通过**说英语与居民交流**解决委托的网页游戏。
 
-- `HANDOFF.md`：**项目现状与交接文档（接手 Agent 请第一个读）**，包含代码架构现状、核心铁律与下一步行动顺序。
-- `GLOSSARY.md`：**领域词汇表（硬约束）**，代码标识符、文档、UI 文案与 Issue 必须严格遵守。
-- `docs/product.md`：产品主张、五条设计铁律、四种小游戏类型、阶段路线与第一版范围。
-- `docs/scene-grammar.md` & `docs/lexicon.md`：第一版规则式语言理解引擎的完整场景语法规格与 400+ 标准词库。
-- `docs/architecture.md`：技术栈、端到端流水线、模块边界与测试方式。写代码前先读。
-- `docs/compliance.md`：上线合规、游戏版号、未成年人隐私保护与品牌商标核查。
-- `docs/learning-design.md` & `docs/playtest-plan.md`：教学理论基础、新课标对标与阶段 1 真人扮演试玩方案。
-- `docs/research/`：语音识别与评测技术调研。
-- 规划只按阶段和依赖排序。开发全靠 AI，工期不是约束。
+## 校验命令
+- `npm run check`：类型检查、架构/术语/隐私静态 lint、全量单元与语料回归测试
+- `npm run build`：生产构建
 
-## Agent skills
+## 不可自动化检验的设计铁律
+1. **必须有信息差**：不开口把信息传给居民，委托就无法推进。
+2. **多种说法皆通，不同意思触发不同剧情**：不匹配固定句型；说成别的意思时居民照做并产生搞笑**误会**。
+3. **后果是剧情与复述，绝无惩罚**：没有红叉、扣血或失败态；居民用自然完整英文**复述**。
+4. **回合制，零时间压力**：不设倒计时，允许停顿和慢速组织表达。
+5. **游戏内零中文**：舞台、对话与提示全英文；中文仅用于家长端与控制台。
+6. **规划只按阶段与依赖排序，不估算工期**。
 
-### Issue tracker
-
-Issues are tracked as markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default five-state vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` at repo root + `docs/adr/` for ADRs. See `docs/agents/domain.md`.
+## 领域词汇
+- `GLOSSARY.md`：领域词汇表（命名与中文家长文案须严格遵守，避开 `_Avoid_` 词）。

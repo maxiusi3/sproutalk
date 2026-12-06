@@ -114,7 +114,7 @@ export class LendAHandQuest implements QuestSession {
     const itemId = typeof outcome.mergedSlots.item === 'string' ? outcome.mergedSlots.item : '';
     this.lastGivenItem = itemId || undefined;
 
-    if (!this.config.backpackItems.includes(itemId)) {
+    if (!(this.config.backpackItems as readonly string[]).includes(itemId)) {
       this.misunderstandings += 1;
       const earned = sproutsForTurn(outcome.kind, false);
       this.totalSprouts += earned;

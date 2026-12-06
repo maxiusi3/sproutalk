@@ -1,4 +1,4 @@
-// 第一版家长须知同意、开麦兜底与家长算术验证门槛（Parental Gate），遵守 docs/compliance.md 4.3。
+// 第一版家长须知同意、开麦兜底与家长算术验证门槛（Parental Gate）。
 
 import { resolveBrowserStorage, type StorageLike } from '../storage/progress';
 
