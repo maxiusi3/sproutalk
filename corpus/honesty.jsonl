@@ -1,0 +1,13 @@
+{"scene":"lost_and_found_01","heard":["blue cat"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:blue","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["a big cat"],"expect":{"result":"understood","intent":"describe","slots":{"size":"size:big","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["yellow dog"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:yellow","entity":"animal:dog"}}}
+{"scene":"lost_and_found_01","heard":["a black cat"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:black","entity":"animal:cat"}}}
+{"scene":"lost_and_found_01","heard":["red cat with glasses"],"expect":{"result":"understood","intent":"describe","slots":{"color":"color:red","entity":"animal:cat","accessories":["clothing:glasses"]}}}
+{"scene":"magic_shop_01","heard":["two apples"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:apple","quantity":2}]}}}
+{"scene":"magic_shop_01","heard":["four apples"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:apple","quantity":4}]}}}
+{"scene":"magic_shop_01","heard":["three bananas"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:banana","quantity":3}]}}}
+{"scene":"magic_shop_01","heard":["three pears"],"expect":{"result":"understood","intent":"request","slots":{"items":[{"item":"food:pear","quantity":3}]}}}
+{"scene":"who_am_i_01","heard":["Does it live in a tree?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"do_live","habitat":"nature:tree"}}}
+{"scene":"who_am_i_01","heard":["Is it green?"],"expect":{"result":"understood","intent":"ask_yes_no","slots":{"questionForm":"be","color":"color:green"}}}
+{"scene":"lend_a_hand_01","heard":["ice cream"],"expect":{"result":"understood","intent":"offer","slots":{"item":"food:ice_cream"}}}
+{"scene":"lend_a_hand_01","heard":["Here's a coat"],"expect":{"result":"understood","intent":"offer","slots":{"item":"clothing:coat"}}}

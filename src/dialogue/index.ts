@@ -1,3 +1,21 @@
+export {
+  extractBuddyMimicPhrase,
+  generateBuddyHintLine,
+  generateBuddyMimic,
+  makePlayfulBabySlip,
+  type BuddyHintTrigger,
+} from './baby-buddy';
+export {
+  composeCelebrationChant,
+  computeBuddySingAlong,
+  createChantUsageStore,
+  getQuestChant,
+  type BuddySingAlongConfig,
+  type BuddySingAlongMode,
+  type ChantLine,
+  type ChantUsageStore,
+  type RhythmicChant,
+} from './chant';
 export { generateClarification } from './clarify';
 export { DialogueMachine, type DialogueMachineOptions } from './dialogue-machine';
 export {
@@ -19,6 +37,7 @@ export {
   generateRequestRecast,
   type OfferRecastOutcome,
 } from './recast';
+export { extractRecastGaps } from './recast-gaps';
 export { applyModification, mergePendingSlots, type MergeResult } from './slot-merger';
 export type {
   DialogueOutcomeKind,
@@ -27,5 +46,7 @@ export type {
   HintLevel,
   HintState,
   PendingClarification,
+  RecastGap,
+  RecastGapKind,
   TurnMetrics,
 } from './types';

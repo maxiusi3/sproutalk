@@ -1,5 +1,6 @@
 // 阶段 5 第一版主应用控制器：9 委托完整区域 + 家长同意门槛 + 微信引导 + 录屏分享 + 匿名聚合埋点。
 
+import { playRhythmicChant } from '../audio/chant-player';
 import {
   isSfxEnabled,
   playCauldronEffect,
@@ -12,11 +13,23 @@ import {
 } from '../audio/sfx';
 import { speak, stopSpeaking } from '../audio/tts';
 import {
+  VOICE_MAGIC_PRESETS,
+  VoiceMagicController,
+  type VoiceMagicPreset,
+} from '../audio/voice-magic';
+import {
   createConsentStore,
   generateParentalGate,
   verifyParentalGate,
 } from '../compliance/consent';
 import { FIRST_DISTRICT_QUESTS } from '../content/quests';
+import {
+  composeCelebrationChant,
+  computeBuddySingAlong,
+  createChantUsageStore,
+  getQuestChant,
+  type RhythmicChant,
+} from '../dialogue/chant';
 import type { HintState } from '../dialogue/types';
 import type { Alternative, GameType } from '../language/types';
 import { createQuestSession } from '../quests';
@@ -125,6 +138,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
         <button type="button" class="dock-btn" id="woz-silence" data-testid="woz-silence" disabled>沉默 5s</button>
         <button type="button" class="dock-btn" id="woz-tts-toggle" data-testid="woz-tts-toggle">朗读: 开</button>
         <button type="button" class="dock-btn" id="woz-sfx-toggle" data-testid="woz-sfx-toggle">音效: 开</button>
+        <button type="button" class="dock-btn" id="woz-voice-magic-toggle" data-testid="woz-voice-magic-toggle">变声: 开</button>
         <button type="button" class="dock-btn" id="woz-export-corpus" data-testid="woz-export-corpus">导出语料 (0)</button>
         <button type="button" class="dock-btn" id="woz-parent-summary" data-testid="woz-parent-summary">家长摘要</button>
         <button type="button" class="dock-btn" id="preview-wechat-guide" data-testid="preview-wechat-guide">微信引导预览</button>
@@ -144,6 +158,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
           <li><strong>系统语音识别说明</strong>：第一版使用当前设备浏览器（如 iPad Safari）自带语音识别能力，转文字过程由设备/系统按其隐私政策处理。</li>
           <li><strong>识别文字只存本机</strong>：对话文字、自创组合与进步分析<strong>仅保存在当前设备本机</strong>；对外仅上报纯数字匿名聚合统计，绝不上传原始话语或个人信息。</li>
           <li><strong>本机录屏说明</strong>：使用录屏功能时，画面与音频仅在当前设备内存中合成，只有家长点击保存或分享时才会导出。</li>
+          <li><strong>本机变声魔法说明</strong>：开启变声魔法时，孩子说话的声音仅在设备内存中短暂变调播放（如小芽宝宝、小松鼠或小火龙声音），<strong>不落盘、不上传</strong>，播完或离开页面即销毁，可随时关闭。</li>
           <li><strong>不开麦兜底选项</strong>：无需语音权限时，也可随时选用“仅打字模式”进行体验与家庭共玩。</li>
         </ol>
         <div class="parental-gate-box">
@@ -215,6 +230,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
   const silenceEl = root.querySelector<HTMLButtonElement>('#woz-silence')!;
   const ttsToggleEl = root.querySelector<HTMLButtonElement>('#woz-tts-toggle')!;
   const sfxToggleEl = root.querySelector<HTMLButtonElement>('#woz-sfx-toggle')!;
+  const voiceMagicToggleEl = root.querySelector<HTMLButtonElement>('#woz-voice-magic-toggle')!;
   const exportCorpusEl = root.querySelector<HTMLButtonElement>('#woz-export-corpus')!;
   const parentSummaryBtn = root.querySelector<HTMLButtonElement>('#woz-parent-summary')!;
   const previewWechatBtn = root.querySelector<HTMLButtonElement>('#preview-wechat-guide')!;
@@ -243,9 +259,11 @@ export function mountSproutalkApp(root: HTMLElement): void {
 
   const phaserStage = createPhaserStage(phaserHostEl);
   const progressStore = createProgressStore();
+  const chantUsageStore = createChantUsageStore();
   const consentStore = createConsentStore();
   const telemetryStore = createTelemetryStore();
   const browserSpeech = new BrowserSpeechInput();
+  const voiceMagic = new VoiceMagicController();
   const corpusEntries: RecordedUtterance[] = [];
 
   telemetryStore.track('app_open');
@@ -261,6 +279,20 @@ export function mountSproutalkApp(root: HTMLElement): void {
   let micAbort: AbortController | undefined;
   let isMicListening = false;
   let micStatusNote = '';
+
+  let chantAbort: AbortController | undefined;
+  let activeChant: RhythmicChant | undefined;
+  let activeChantLineIndex = -1;
+  let chantStopBeatReady = false;
+  let isChantPlaying = false;
+
+  let voiceMagicPreset: VoiceMagicPreset = 'baby_sprout';
+  let lastEnabledVoiceMagicPreset: Exclude<VoiceMagicPreset, 'off'> = 'baby_sprout';
+  let voiceMagicAbort: AbortController | undefined;
+  let voiceMagicPhase: 'idle' | 'recording' | 'playing' = 'idle';
+  let voiceMagicNote = '';
+  let spokenPhrasesInQuest: string[] = [];
+  let speechEpoch = 0;
 
   let residentLine = '';
   let partnerLine: string | undefined;
@@ -326,6 +358,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
         : '先选一个委托，再代输孩子说的英文...';
     ttsToggleEl.textContent = `朗读: ${ttsEnabled ? '开' : '关'}`;
     sfxToggleEl.textContent = `音效: ${isSfxEnabled() ? '开' : '关'}`;
+    voiceMagicToggleEl.textContent = `变声: ${voiceMagicPreset === 'off' ? '关' : '开'}`;
     exportCorpusEl.textContent = `导出语料 (${corpusEntries.length})`;
   }
 
@@ -382,6 +415,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
     parentSummaryBodyEl.innerHTML = `
       ${latestHtml}
       ${aggHtml}
+      <p style="font-size:13px;color:#334155;">韵律唱段与伙伴陪唱累计使用 <strong>${chantUsageStore.getTotalPlays()}</strong> 次 · 本机变声魔法：<strong>${voiceMagicPreset === 'off' ? '已关闭' : `已开启（${VOICE_MAGIC_PRESETS.find((p) => p.id === voiceMagicPreset)?.label ?? voiceMagicPreset}，仅本机内存处理）`}</strong></p>
       <p style="font-size:13px;color:#334155;">当前隐私与输入模式：<strong>${modeLabel}</strong></p>
       <div class="modal-footer-actions">
         <button type="button" class="btn-soft" id="reopen-consent-btn" data-testid="reopen-consent-btn">修改隐私与开麦设置</button>
@@ -404,6 +438,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
     });
     parentSummaryBodyEl.querySelector('#reset-progress-btn')?.addEventListener('click', () => {
       progressStore.clear();
+      chantUsageStore.clear();
       completion = undefined;
       renderStage();
       renderParentModalBody();
@@ -497,11 +532,65 @@ export function mountSproutalkApp(root: HTMLElement): void {
 
     const partnerHtml = showPartner
       ? `<div class="partner-bubble" data-testid="partner-bubble">
-          ${partnerLine ? `<span>${escapeHtml(partnerLine)}</span>` : '<span>Sprout Buddy says:</span>'}
+          <span class="baby-buddy-tag">Baby Sprout</span>
+          ${partnerLine ? `<span>${escapeHtml(partnerLine)}</span>` : '<span>Ooh, teach me!</span>'}
           ${keywordsHtml}
           ${modelHtml}
         </div>`
       : '';
+
+    const singAlong = computeBuddySingAlong(chantUsageStore.getPlayCount(activeConfig.gameType));
+    const chantPanelHtml = activeChant
+      ? `<div class="chant-panel" data-testid="chant-panel">
+          <div class="chant-header">
+            <span class="chant-buddy-badge" data-testid="chant-buddy-badge">${escapeHtml(singAlong.label)}</span>
+          </div>
+          <div class="chant-lines">
+            ${activeChant.lines
+              .map(
+                (line, idx) =>
+                  `<div class="chant-line ${idx === activeChantLineIndex ? 'is-active' : ''}">${escapeHtml(line.text)}</div>`,
+              )
+              .join('')}
+          </div>
+          ${
+            chantStopBeatReady
+              ? `<div class="chant-blank-cue" data-testid="chant-blank-cue">${escapeHtml(activeChant.blankCue)}</div>`
+              : ''
+          }
+        </div>`
+      : '';
+
+    const echoDisabled = isTypingOnly || voiceMagicPreset === 'off';
+    const echoBtnLabel = isTypingOnly
+      ? 'Mic Off'
+      : voiceMagicPhase === 'recording'
+        ? 'Listening...'
+        : voiceMagicPhase === 'playing'
+          ? 'Playing...'
+          : 'Magic Echo';
+
+    const voiceMagicBarHtml = `
+      <div class="voice-magic-bar" data-testid="voice-magic-bar">
+        <span class="voice-magic-label">Voice Magic:</span>
+        ${VOICE_MAGIC_PRESETS.map(
+          (spec) => `<button
+            type="button"
+            class="voice-magic-pill ${voiceMagicPreset === spec.id ? 'is-selected' : ''}"
+            data-voice-preset="${escapeHtml(spec.id)}"
+            data-testid="voice-magic-preset-${escapeHtml(spec.id)}"
+          >${escapeHtml(spec.label)}</button>`,
+        ).join('')}
+        <button
+          type="button"
+          class="btn-magic-echo ${voiceMagicPhase !== 'idle' ? 'is-active' : ''}"
+          id="voice-magic-echo-btn"
+          data-testid="voice-magic-echo-btn"
+          ${echoDisabled ? 'disabled' : ''}
+        >${echoBtnLabel}</button>
+        ${voiceMagicNote ? `<span class="voice-magic-note" data-testid="voice-magic-note">${escapeHtml(voiceMagicNote)}</span>` : ''}
+      </div>
+    `;
 
     const completionHtml = completion
       ? `<div class="completion-banner" data-testid="completion-banner">
@@ -514,6 +603,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
             </div>
           </div>
           <div class="completion-actions">
+            <button type="button" class="btn-chant" id="celebration-chant-btn" data-testid="celebration-chant-btn">Sing Our Chant!</button>
             <button type="button" class="btn-soft" id="open-share-btn" data-testid="open-share-btn">Share Clip</button>
             <button type="button" class="btn-soft" id="play-again-btn" data-testid="play-again-btn">Play Again</button>
             <button type="button" class="btn-primary" id="finish-back-btn" data-testid="finish-back-btn">Back to Town</button>
@@ -548,6 +638,13 @@ export function mountSproutalkApp(root: HTMLElement): void {
                 <button type="button" class="btn-soft" id="replay-tts" data-testid="replay-tts" aria-label="Listen again">Listen</button>
                 <button
                   type="button"
+                  class="btn-chant ${isChantPlaying ? 'is-playing' : ''}"
+                  id="play-chant-btn"
+                  data-testid="play-chant-btn"
+                  ${questDone ? 'disabled' : ''}
+                >${isChantPlaying ? 'Stop Chant' : 'Chant!'}</button>
+                <button
+                  type="button"
                   class="btn-mic ${isMicListening ? 'is-listening' : ''}"
                   id="mic-talk-btn"
                   data-testid="mic-talk-btn"
@@ -557,7 +654,9 @@ export function mountSproutalkApp(root: HTMLElement): void {
             </div>
           </div>
           ${micStatusNote ? `<div class="mic-status-note">${escapeHtml(micStatusNote)}</div>` : ''}
+          ${chantPanelHtml}
           ${partnerHtml}
+          ${voiceMagicBarHtml}
         </div>
 
         <div class="visual-stage" data-testid="visual-stage">
@@ -578,8 +677,28 @@ export function mountSproutalkApp(root: HTMLElement): void {
         void speak(residentLine);
       }
     });
+    hudEl.querySelector('#play-chant-btn')?.addEventListener('click', () => {
+      void handlePlayQuestChant();
+    });
     hudEl.querySelector('#mic-talk-btn')?.addEventListener('click', () => {
       void handleMicButtonClick();
+    });
+    hudEl.querySelectorAll<HTMLButtonElement>('[data-voice-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.voicePreset as VoiceMagicPreset | undefined;
+        if (!preset) return;
+        voiceMagicPreset = preset;
+        if (preset !== 'off') lastEnabledVoiceMagicPreset = preset;
+        voiceMagicNote = '';
+        renderStage();
+        updateDock();
+      });
+    });
+    hudEl.querySelector('#voice-magic-echo-btn')?.addEventListener('click', () => {
+      void handleVoiceMagicEchoClick();
+    });
+    hudEl.querySelector('#celebration-chant-btn')?.addEventListener('click', () => {
+      void handlePlayCelebrationChant();
     });
     hudEl.querySelector('#open-share-btn')?.addEventListener('click', openShareModal);
     hudEl.querySelector('#play-again-btn')?.addEventListener('click', () => {
@@ -610,6 +729,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
       telemetryStore.track('turn_total');
       if (result.dialogue.kind === 'resolved' || result.dialogue.kind === 'clarify') {
         telemetryStore.track('turn_understood');
+        spokenPhrasesInQuest.push(alternatives[0].transcript);
       }
       corpusEntries.push({
         scene: session.scene.sceneId,
@@ -620,12 +740,20 @@ export function mountSproutalkApp(root: HTMLElement): void {
       });
     }
 
+    // 玩家已开口回应，收起停拍唱段高亮
+    chantAbort?.abort();
+    chantAbort = undefined;
+    isChantPlaying = false;
+    activeChant = undefined;
+    activeChantLineIndex = -1;
+    chantStopBeatReady = false;
+
     speakerType =
       prevView.gameType === 'grand_quest' && prevView.stage === 1
         ? 'magic_shop'
         : config.gameType;
     residentLine = result.residentLine;
-    partnerLine = result.partnerLine;
+    partnerLine = result.partnerLine ?? result.dialogue.partnerLine;
     mood = result.mood;
     hint = result.dialogue.hint;
     lastSproutsDelta = result.sproutsEarned;
@@ -643,10 +771,147 @@ export function mountSproutalkApp(root: HTMLElement): void {
     triggerTurnSfx(result, prevHintLevel);
 
     if (ttsEnabled) {
+      const epoch = ++speechEpoch;
       stopSpeaking();
-      void speak(result.residentLine);
+      const buddyEchoText =
+        result.dialogue.kind === 'resolved' && partnerLine && voiceMagicPreset !== 'off'
+          ? partnerLine
+          : undefined;
+      void speak(result.residentLine).then(() => {
+        if (epoch !== speechEpoch || !ttsEnabled || !buddyEchoText || voiceMagicPreset === 'off') {
+          return;
+        }
+        return voiceMagic.playTtsEcho(buddyEchoText, voiceMagicPreset);
+      });
     }
     return result;
+  }
+
+  async function runChantPlayback(chant: RhythmicChant, countUsage: boolean): Promise<void> {
+    if (!activeConfig) return;
+    if (isChantPlaying) {
+      chantAbort?.abort();
+      chantAbort = undefined;
+      isChantPlaying = false;
+      activeChant = undefined;
+      activeChantLineIndex = -1;
+      chantStopBeatReady = false;
+      renderStage();
+      return;
+    }
+
+    speechEpoch++;
+    stopSpeaking();
+    const singAlong = computeBuddySingAlong(chantUsageStore.getPlayCount(activeConfig.gameType));
+    if (countUsage) {
+      chantUsageStore.recordPlay(activeConfig.gameType);
+    }
+
+    const abort = new AbortController();
+    chantAbort = abort;
+    activeChant = chant;
+    activeChantLineIndex = 0;
+    chantStopBeatReady = false;
+    isChantPlaying = true;
+    renderStage();
+
+    const completed = await playRhythmicChant(chant, singAlong, {
+      ttsEnabled,
+      signal: abort.signal,
+      onLineStart: (idx) => {
+        if (abort.signal.aborted) return;
+        activeChantLineIndex = idx;
+        renderStage();
+      },
+      onStopBeat: () => {
+        if (abort.signal.aborted) return;
+        activeChantLineIndex = -1;
+        chantStopBeatReady = true;
+        isChantPlaying = false;
+        renderStage();
+      },
+    });
+
+    if (abort.signal.aborted) return;
+    if (!completed) {
+      isChantPlaying = false;
+      renderStage();
+    }
+  }
+
+  async function handlePlayQuestChant(): Promise<void> {
+    if (!activeConfig || !activeSession || activeSession.status !== 'active') return;
+    const chant = getQuestChant(activeConfig);
+    await runChantPlayback(chant, true);
+  }
+
+  async function handlePlayCelebrationChant(): Promise<void> {
+    if (!activeConfig) return;
+    const chant = composeCelebrationChant(
+      activeConfig.questId,
+      activeConfig.gameType,
+      spokenPhrasesInQuest,
+    );
+    await runChantPlayback(chant, false);
+  }
+
+  async function handleVoiceMagicEchoClick(): Promise<void> {
+    if (consentStore.get()?.mode !== 'voice' || voiceMagicPreset === 'off') return;
+
+    if (voiceMagicPhase !== 'idle') {
+      voiceMagicAbort?.abort();
+      voiceMagicAbort = undefined;
+      voiceMagic.dispose();
+      voiceMagicPhase = 'idle';
+      voiceMagicNote = '';
+      renderStage();
+      return;
+    }
+
+    // 与语音识别/朗读互斥，避免 iPad Safari 音频路由冲突
+    micAbort?.abort();
+    micAbort = undefined;
+    isMicListening = false;
+    chantAbort?.abort();
+    chantAbort = undefined;
+    isChantPlaying = false;
+    speechEpoch++;
+    stopSpeaking();
+
+    const abort = new AbortController();
+    voiceMagicAbort = abort;
+    voiceMagicNote = 'Say anything in English!';
+    renderStage();
+
+    const outcome = await voiceMagic.captureAndPlay({
+      preset: voiceMagicPreset,
+      consentMode: consentStore.get()?.mode,
+      signal: abort.signal,
+      onPhaseChange: (phase) => {
+        if (abort.signal.aborted) return;
+        voiceMagicPhase = phase;
+        voiceMagicNote =
+          phase === 'recording'
+            ? 'Recording in memory... speak!'
+            : phase === 'playing'
+              ? 'Magic echo!'
+              : '';
+        renderStage();
+      },
+    });
+
+    if (abort.signal.aborted) return;
+    voiceMagicAbort = undefined;
+    voiceMagicPhase = 'idle';
+    if (!outcome.ok && outcome.reason !== 'aborted') {
+      voiceMagicNote =
+        outcome.reason === 'unsupported'
+          ? 'Voice Magic mic unavailable in this browser.'
+          : 'Try again!';
+    } else if (outcome.ok) {
+      voiceMagicNote = 'Poof! All clear!';
+    }
+    renderStage();
   }
 
   async function handleMicButtonClick(): Promise<void> {
@@ -707,6 +972,19 @@ export function mountSproutalkApp(root: HTMLElement): void {
     micAbort = undefined;
     isMicListening = false;
     micStatusNote = '';
+    chantAbort?.abort();
+    chantAbort = undefined;
+    isChantPlaying = false;
+    activeChant = undefined;
+    activeChantLineIndex = -1;
+    chantStopBeatReady = false;
+    voiceMagicAbort?.abort();
+    voiceMagicAbort = undefined;
+    voiceMagic.dispose();
+    voiceMagicPhase = 'idle';
+    voiceMagicNote = '';
+    spokenPhrasesInQuest = [];
+    speechEpoch++;
     stopSpeaking();
   }
 
@@ -873,6 +1151,20 @@ export function mountSproutalkApp(root: HTMLElement): void {
     updateDock();
   });
 
+  voiceMagicToggleEl.addEventListener('click', () => {
+    if (voiceMagicPreset === 'off') {
+      voiceMagicPreset = lastEnabledVoiceMagicPreset;
+    } else {
+      voiceMagicAbort?.abort();
+      voiceMagic.dispose();
+      voiceMagicPhase = 'idle';
+      voiceMagicPreset = 'off';
+    }
+    voiceMagicNote = '';
+    renderStage();
+    updateDock();
+  });
+
   exportCorpusEl.addEventListener('click', () => {
     downloadCorpusJsonl(corpusEntries);
   });
@@ -902,4 +1194,8 @@ export function mountSproutalkApp(root: HTMLElement): void {
   if (!consentStore.get()) {
     openConsentModal();
   }
+
+  window.addEventListener('pagehide', () => {
+    stopListeningLoop();
+  });
 }

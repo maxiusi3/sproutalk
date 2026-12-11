@@ -187,7 +187,7 @@ describe('DialogueMachine', () => {
     assertNoChineseInLines(cn);
     expect(cn.kind).toBe('retry');
     expect(cn.hint.level).toBe(1);
-    expect(cn.partnerLine).toBe('Try in English! Look at the picture!');
+    expect(cn.partnerLine).toBe('Ooh, English please! Look at the picture with me!');
   });
 
   it('handles universal intents (greet, thank, repeat, help) and tracks learning metrics accurately', () => {

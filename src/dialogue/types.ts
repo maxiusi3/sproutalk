@@ -18,6 +18,20 @@ export interface PendingClarification {
   missingSlots: readonly string[];
 }
 
+/**
+ * 复述差异类型（见 GLOSSARY）。第一批只包含居民复述确实会示范正确形式的四种；
+ * request-frame / question-frame / offer-frame / politeness 需要先让复述示范对应句式再加入。
+ */
+export type RecastGapKind = 'plural' | 'article' | 'word-order' | 'with-phrase';
+
+export interface RecastGap {
+  kind: RecastGapKind;
+  /** 相关概念 ID（供差异账本建键），不含玩家原话。 */
+  conceptIds: readonly string[];
+  /** 居民复述里示范的正确形式，例如 "three apples"。 */
+  target: string;
+}
+
 export interface TurnMetrics {
   totalTurns: number;
   understoodTurns: number;
@@ -29,6 +43,12 @@ export interface TurnMetrics {
   maxHintLevel: HintLevel;
   usedModelSentence: boolean;
   novelCombinationCount: number;
+  /** 追问次数（反馈回合之一）。 */
+  clarifyCount: number;
+  /** 带复述差异的复述回合数（反馈回合之一）。 */
+  recastGapTurns: number;
+  /** 累计复述差异条数。 */
+  recastGapCount: number;
 }
 
 export interface DialogueSummary {
@@ -55,5 +75,7 @@ export interface DialogueTurnOutcome {
   partnerLine?: string;
   hint: HintState;
   isNovelCombination: boolean;
+  /** 本回合的复述差异；只在单句直接听懂的 describe / request 回合提取，其他回合为空。 */
+  gaps: readonly RecastGap[];
   metrics: TurnMetrics;
 }

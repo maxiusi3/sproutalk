@@ -52,3 +52,5 @@
 6. **`.scratch/naming/`**（`ready-for-human`）& **`.scratch/hosting/`**（`needs-info`）：人类核查"话芽镇 / Sproutalk"商标与应用商店重名、拍板域名与备案方案。
 7. **`.scratch/vertical-slice/`**（`ready-for-human`）：已完成美术风格规范（`docs/art-style.md`）、4 张绘本风背景图、Phaser 3 动画舞台（`TownScene` / `QuestScene`）、WebAudio 音效与本地进度持久化，待小范围试玩验收。
 8. **`.scratch/v1-launch/`**（`ready-for-human`）：已完成 9 委托首区内容、家长同意与 Parental Gate、微信转 Safari 引导、本机录屏分享与降级引导及匿名聚合统计（配 [`e2e/v1-launch.spec.ts`](./e2e/v1-launch.spec.ts)），待前置人类核查与备案就绪后发布。
+9. **`.scratch/feedback-loop/`**（`ready-for-agent`）：学习反馈闭环（见 [`docs/feedback-loop.md`](./docs/feedback-loop.md)）。F1（复述差异提取、诚实裁判语料、误会不降星）已完成；F2 差异账本与吸收判定待做。
+10. **`.scratch/speaking-scaffolds/`**（`ready-for-agent`）：沉默期开口脚手架（见 [`docs/speaking-scaffolds.md`](./docs/speaking-scaffolds.md)），含**韵律唱段**与**伙伴陪唱**渐隐、**伙伴**小宝宝学舌人设、本机**变声魔法**（严格对齐 [`docs/compliance.md`](./docs/compliance.md)）。

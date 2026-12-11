@@ -160,7 +160,7 @@ export class WhoAmIQuest implements QuestSession {
         const summary = this.dialogue.getSummary();
         this.completion = {
           questId: this.questId,
-          stars: computeStars(summary, this.misunderstandings),
+          stars: computeStars(summary),
           totalSprouts: this.totalSprouts,
           misunderstandings: this.misunderstandings,
           turns: this.turns,

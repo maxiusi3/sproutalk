@@ -12,14 +12,17 @@ import type {
   Understanding,
 } from '../language/types';
 import { RuleBasedUnderstander } from '../language/understand';
+import { generateBuddyHintLine, generateBuddyMimic } from './baby-buddy';
 import { generateClarification } from './clarify';
 import { HintLadderTracker } from './hint-ladder';
 import { generateRecast } from './recast';
+import { extractRecastGaps } from './recast-gaps';
 import { applyModification, mergePendingSlots } from './slot-merger';
 import type {
   DialogueSummary,
   DialogueTurnOutcome,
   PendingClarification,
+  RecastGap,
   TurnMetrics,
 } from './types';
 
@@ -67,6 +70,9 @@ export class DialogueMachine {
     silenceTurns: number;
     validWordCounts: number[];
     novelCombinationCount: number;
+    clarifyCount: number;
+    recastGapTurns: number;
+    recastGapCount: number;
   } = {
     totalTurns: 0,
     understoodTurns: 0,
@@ -75,6 +81,9 @@ export class DialogueMachine {
     silenceTurns: 0,
     validWordCounts: [],
     novelCombinationCount: 0,
+    clarifyCount: 0,
+    recastGapTurns: 0,
+    recastGapCount: 0,
   };
 
   constructor(scene: SceneGrammar, options: DialogueMachineOptions = {}) {
@@ -152,8 +161,7 @@ export class DialogueMachine {
       this.metrics.silenceTurns += 1;
       const level = this.hintLadder.onSilence();
       const residentLine = "Take your time! I'm listening.";
-      const partnerLine =
-        level === 3 ? `Try saying: "${this.scene.hints.modelSentence}"` : undefined;
+      const partnerLine = generateBuddyHintLine('silence', level, this.scene.hints);
       return this.buildOutcome('retry', understanding, undefined, {}, undefined, residentLine, partnerLine, false);
     }
 
@@ -164,10 +172,7 @@ export class DialogueMachine {
 
       if (understanding.unknownReason === 'non_english') {
         const residentLine = 'Hmm? I only understand English!';
-        const partnerLine =
-          level === 3
-            ? `Try in English! Say: "${this.scene.hints.modelSentence}"`
-            : 'Try in English! Look at the picture!';
+        const partnerLine = generateBuddyHintLine('non_english', level, this.scene.hints);
         return this.buildOutcome('retry', understanding, undefined, {}, undefined, residentLine, partnerLine, false);
       }
 
@@ -178,8 +183,7 @@ export class DialogueMachine {
       }
 
       const residentLine = "Hmm? I didn't catch that. Can you say it again?";
-      const partnerLine =
-        level === 3 ? `Try saying: "${this.scene.hints.modelSentence}"` : undefined;
+      const partnerLine = generateBuddyHintLine('unknown', level, this.scene.hints);
       return this.buildOutcome('retry', understanding, undefined, {}, undefined, residentLine, partnerLine, false);
     }
 
@@ -214,6 +218,12 @@ export class DialogueMachine {
 
           const recast = generateRecast(merged.intent, merged.slots, this.index);
           const residentLine = recast ?? 'Got it!';
+          const partnerLine = generateBuddyMimic(
+            merged.intent,
+            merged.slots,
+            this.metrics.understoodTurns,
+            this.index,
+          );
           this.lastResidentLine = residentLine;
           const outcome = this.buildOutcome(
             'resolved',
@@ -222,7 +232,7 @@ export class DialogueMachine {
             merged.slots,
             recast,
             residentLine,
-            undefined,
+            partnerLine,
             isNovel,
           );
           this.hintLadder.resetTurn();
@@ -231,6 +241,7 @@ export class DialogueMachine {
 
         // 合并后仍缺槽位，继续追问
         this.metrics.partialTurns += 1;
+        this.metrics.clarifyCount += 1;
         this.hintLadder.onProgress(false);
         this.pending = {
           intent: merged.intent,
@@ -263,12 +274,7 @@ export class DialogueMachine {
       this.metrics.understoodTurns += 1;
       if (understanding.intent === 'help') {
         const level = this.hintLadder.onHelp();
-        const partnerLine =
-          level === 1
-            ? 'Look closely at the picture!'
-            : level === 2
-              ? `Try using: ${this.scene.hints.keywords.join(', ')}`
-              : `You can say: "${this.scene.hints.modelSentence}"`;
+        const partnerLine = generateBuddyHintLine('help', level, this.scene.hints);
         return this.buildOutcome(
           'universal',
           understanding,
@@ -317,6 +323,12 @@ export class DialogueMachine {
 
         const recast = generateRecast(modified.intent, modified.slots, this.index);
         const residentLine = recast ?? 'Got it!';
+        const partnerLine = generateBuddyMimic(
+          modified.intent,
+          modified.slots,
+          this.metrics.understoodTurns,
+          this.index,
+        );
         this.lastResidentLine = residentLine;
         const outcome = this.buildOutcome(
           'resolved',
@@ -325,7 +337,7 @@ export class DialogueMachine {
           modified.slots,
           recast,
           residentLine,
-          undefined,
+          partnerLine,
           isNovel,
         );
         this.hintLadder.resetTurn();
@@ -336,6 +348,7 @@ export class DialogueMachine {
     // 6. 半懂（发起追问）
     if (understanding.result === 'partial') {
       this.metrics.partialTurns += 1;
+      this.metrics.clarifyCount += 1;
       this.hintLadder.onProgress(false);
       const intent = understanding.intent ?? this.scene.expectedIntents[0] ?? 'describe';
       const missingSlots = understanding.missingSlots ? [...understanding.missingSlots] : [];
@@ -369,7 +382,19 @@ export class DialogueMachine {
     if (isNovel) this.metrics.novelCombinationCount += 1;
 
     const recast = generateRecast(resolvedIntent, resolvedSlots, this.index);
+    // 只在单句直接听懂时提取复述差异：原话与复述对应同一句，比较才有意义。
+    const gaps = recast ? extractRecastGaps(understanding, this.index) : [];
+    if (gaps.length > 0) {
+      this.metrics.recastGapTurns += 1;
+      this.metrics.recastGapCount += gaps.length;
+    }
     const residentLine = recast ?? 'Got it!';
+    const partnerLine = generateBuddyMimic(
+      resolvedIntent,
+      resolvedSlots,
+      this.metrics.understoodTurns,
+      this.index,
+    );
     this.lastResidentLine = residentLine;
     const outcome = this.buildOutcome(
       'resolved',
@@ -378,8 +403,9 @@ export class DialogueMachine {
       resolvedSlots,
       recast,
       residentLine,
-      undefined,
+      partnerLine,
       isNovel,
+      gaps,
     );
     this.hintLadder.resetTurn();
     return outcome;
@@ -446,6 +472,9 @@ export class DialogueMachine {
       maxHintLevel: this.hintLadder.maxLevelUsed,
       usedModelSentence: this.hintLadder.usedModelSentence,
       novelCombinationCount: this.metrics.novelCombinationCount,
+      clarifyCount: this.metrics.clarifyCount,
+      recastGapTurns: this.metrics.recastGapTurns,
+      recastGapCount: this.metrics.recastGapCount,
     };
   }
 
@@ -458,6 +487,7 @@ export class DialogueMachine {
     residentLine: string,
     partnerLine: string | undefined,
     isNovelCombination: boolean,
+    gaps: readonly RecastGap[] = [],
   ): DialogueTurnOutcome {
     return {
       kind,
@@ -469,6 +499,7 @@ export class DialogueMachine {
       partnerLine,
       hint: this.hintLadder.snapshot(this.scene.hints),
       isNovelCombination,
+      gaps,
       metrics: this.snapshotMetrics(),
     };
   }
