@@ -191,3 +191,158 @@
   border: 2px solid #cbd5e1;
   margin-top: 10px;
 }
+
+/* 韵律唱段与伙伴陪唱面板 */
+.btn-chant {
+  background: #fffbeb;
+  border: 2px solid #f4a261;
+  color: #7c4a03;
+  font-weight: 800;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-chant:hover:not(:disabled) {
+  background: #fef3c7;
+}
+
+.btn-chant.is-playing {
+  background: #f4a261;
+  color: #ffffff;
+}
+
+.chant-panel {
+  background: linear-gradient(135deg, #fffdf5, #fef3c7);
+  border: 2px solid #f6ad55;
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chant-buddy-badge {
+  background: #ffffff;
+  border: 1.5px solid #f6ad55;
+  color: #7c4a03;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.chant-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chant-line {
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b4e16;
+  padding: 3px 8px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.chant-line.is-active {
+  background: #fde68a;
+  color: #451a03;
+}
+
+.chant-blank-cue {
+  margin-top: 2px;
+  background: #ecfdf5;
+  border: 2px dashed #34d399;
+  color: #065f46;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* 本机变声魔法控制条 */
+.voice-magic-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #f5f3ff;
+  border: 2px solid #c4b5fd;
+  border-radius: 14px;
+  padding: 7px 12px;
+}
+
+.voice-magic-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #5b21b6;
+  margin-right: 4px;
+}
+
+.voice-magic-pill {
+  background: #ffffff;
+  border: 1.5px solid #c4b5fd;
+  color: #5b21b6;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.voice-magic-pill.is-selected {
+  background: #7c3aed;
+  border-color: #5b21b6;
+  color: #ffffff;
+}
+
+.btn-magic-echo {
+  margin-left: auto;
+  background: #7c3aed;
+  border: 2px solid #5b21b6;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-magic-echo:disabled {
+  background: #94a3b8;
+  border-color: #64748b;
+  cursor: not-allowed;
+}
+
+.btn-magic-echo.is-active {
+  background: #e76f51;
+  border-color: #9b2226;
+}
+
+.voice-magic-note {
+  font-size: 12px;
+  color: #5b21b6;
+  font-weight: 700;
+}
+
+.baby-buddy-tag {
+  background: #ffffff;
+  border: 1.5px solid #63b3ed;
+  color: #1d3557;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+}

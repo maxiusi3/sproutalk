@@ -93,7 +93,7 @@ describe('MagicShopQuest', () => {
     assertEnglishOnly(win);
     expect(win.status).toBe('completed');
     expect(win.mood).toBe('celebrate');
-    expect(win.completion?.stars).toBe(2); // 2 次误会 → 2 星
+    expect(win.completion?.stars).toBe(3); // 误会不降星
   });
 
   it('gives 1 star when player relies on level 3 model sentence', () => {

@@ -175,16 +175,13 @@ describe('Executable Repo Invariants', () => {
     });
 
     it('never penalizes players or blocks completion regardless of hints or misunderstandings', () => {
-      const worstStars = computeStars(
-        {
-          understandingRate: 0.1,
-          averageWordCount: 1,
-          maxHintLevel: 3,
-          usedModelSentence: true,
-          novelCombinationCount: 0,
-        },
-        99,
-      );
+      const worstStars = computeStars({
+        understandingRate: 0.1,
+        averageWordCount: 1,
+        maxHintLevel: 3,
+        usedModelSentence: true,
+        novelCombinationCount: 0,
+      });
       expect(worstStars).toBe(1);
       expect(sproutsForTurn('resolved', false)).toBeGreaterThanOrEqual(1);
       expect(sproutsForTurn('resolved', true)).toBeGreaterThan(sproutsForTurn('resolved', false));

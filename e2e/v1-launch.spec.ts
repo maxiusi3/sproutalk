@@ -17,6 +17,7 @@ test.describe('Stage 5 V1 Launch Package', () => {
 
     // 首次访问弹出家长同意弹窗（且 #game-stage 内部仍零中文）
     await expect(page.getByTestId('consent-modal')).toBeVisible();
+    await expect(page.getByTestId('consent-modal')).toContainText('本机变声魔法说明');
     expect(await page.locator('#game-stage').innerText()).not.toMatch(HANZI_RE);
 
     // 算术验证错误时拒绝开启语音并提示错误
@@ -32,6 +33,8 @@ test.describe('Stage 5 V1 Launch Package', () => {
     await page.getByTestId('quest-card-lost_and_found_01').click();
     await expect(page.getByTestId('mic-talk-btn')).toBeDisabled();
     await expect(page.getByTestId('mic-talk-btn')).toContainText('Typing Mode');
+    await expect(page.getByTestId('voice-magic-echo-btn')).toBeDisabled();
+    await expect(page.getByTestId('voice-magic-echo-btn')).toContainText('Mic Off');
 
     // 刷新页面后记住已选隐私模式，不再重复弹窗
     await page.reload();
@@ -91,5 +94,36 @@ test.describe('Stage 5 V1 Launch Package', () => {
     expect(telemetryText).toContain('"quest_complete": 1');
     expect(telemetryText).not.toContain('owl');
     expect(telemetryText).not.toContain('fly');
+  });
+
+  test('supports rhythmic chant, baby buddy mimicry, voice magic presets, and celebration chant with zero Chinese', async ({ page }) => {
+    await page.goto('/');
+    await solveParentalGate(page);
+
+    await page.getByTestId('quest-card-magic_shop_01').click();
+    await expect(page.getByTestId('voice-magic-echo-btn')).toBeEnabled();
+
+    // 切换变声魔法预设
+    await page.getByTestId('voice-magic-preset-dragon').click();
+    await expect(page.getByTestId('voice-magic-preset-dragon')).toHaveClass(/is-selected/);
+
+    // 关闭朗读以便快速触发唱段停拍，再启动韵律唱段
+    await page.getByTestId('woz-tts-toggle').click();
+    await page.getByTestId('play-chant-btn').click();
+    await expect(page.getByTestId('chant-panel')).toBeVisible();
+    await expect(page.getByTestId('chant-buddy-badge')).toContainText('Baby Buddy');
+    expect(await page.locator('#game-stage').innerText()).not.toMatch(HANZI_RE);
+
+    // 说出目标订单，验证小宝宝伙伴学舌气泡与通关庆祝唱段
+    await page.getByTestId('woz-input').fill('three apples please');
+    await page.getByTestId('woz-send').click();
+    await expect(page.getByTestId('partner-bubble')).toContainText('Baby Sprout');
+    await expect(page.getByTestId('partner-bubble')).toContainText('three apples');
+    await expect(page.getByTestId('completion-banner')).toBeVisible();
+
+    await page.getByTestId('celebration-chant-btn').click();
+    await expect(page.getByTestId('chant-panel')).toBeVisible();
+    await expect(page.getByTestId('chant-panel')).toContainText('three apples');
+    expect(await page.locator('#game-stage').innerText()).not.toMatch(HANZI_RE);
   });
 });
