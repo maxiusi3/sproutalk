@@ -189,6 +189,7 @@ function lexTs(src) {
 
 const tsFiles = walkFiles(path.join(ROOT, 'src'), (f) => f.endsWith('.ts'));
 const prodTsFiles = tsFiles.filter((f) => !f.endsWith('.test.ts'));
+const sproutalkProdTsFiles = prodTsFiles.filter((f) => !rel(f).startsWith('src/christmas/'));
 
 const PURE_DIRS = ['src/language/', 'src/dialogue/', 'src/quests/', 'src/content/'];
 const FORBIDDEN_UI_MODULE_RE = /(^phaser$|\/(game|woz|audio|share|speech-spike)(\/|$))/;
@@ -249,7 +250,28 @@ function isEnglishOnlyModule(r) {
   );
 }
 
+// Enforce strict namespace isolation between Sproutalk and isolated src/christmas/ app.
 for (const file of prodTsFiles) {
+  const r = rel(file);
+  const inChristmas = r.startsWith('src/christmas/');
+  const tokens = lexTs(fs.readFileSync(file, 'utf8'));
+  for (let idx = 0; idx < tokens.length; idx += 1) {
+    if (tokens[idx].type === 'ident' && tokens[idx].value === 'from' && tokens[idx + 1]?.type === 'string') {
+      const mod = tokens[idx + 1].value;
+      if (!inChristmas && /(^|\/)christmas(\/|$)/.test(mod)) {
+        fail('dual-app-isolation', r, `Sproutalk module must not import from src/christmas ("${mod}")`);
+      }
+      if (inChristmas && mod.startsWith('.')) {
+        const resolved = rel(path.resolve(path.dirname(file), mod));
+        if (!resolved.startsWith('src/christmas/')) {
+          fail('dual-app-isolation', r, `src/christmas module must not import outside src/christmas ("${mod}")`);
+        }
+      }
+    }
+  }
+}
+
+for (const file of sproutalkProdTsFiles) {
   const r = rel(file);
   const raw = fs.readFileSync(file, 'utf8');
   const tokens = lexTs(raw);

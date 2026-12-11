@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => ({
       input: {
         main: 'index.html',
         speechSpike: 'speech-spike.html',
+        christmas: 'christmas.html',
       },
     },
   },
