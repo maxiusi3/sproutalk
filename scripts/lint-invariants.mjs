@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Executable architecture, seam, privacy, asset, and terminology invariant linter.
+// Executable architecture, seam, privacy, asset, LOC, determinism, and terminology invariant linter.
 // Zero external dependencies: uses a JS/TS lexer to inspect imports, identifiers, and string literals accurately.
 
 import fs from 'node:fs';
@@ -7,6 +7,10 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const errors = [];
+
+const MAX_PROD_LOC = 800;
+const MAX_ART_BYTES = 400 * 1024;
+const MAX_ART_WIDTH = 1280;
 
 function fail(rule, file, detail) {
   errors.push(`[${rule}] ${file}: ${detail}`);
@@ -59,20 +63,17 @@ function lexTs(src) {
     const ch = src[i];
     const next = src[i + 1];
 
-    // Whitespace
     if (/\s/.test(ch)) {
       i += 1;
       continue;
     }
 
-    // Line comment
     if (ch === '/' && next === '/') {
       i += 2;
       while (i < n && src[i] !== '\n') i += 1;
       continue;
     }
 
-    // Block comment
     if (ch === '/' && next === '*') {
       i += 2;
       while (i < n && !(src[i] === '*' && src[i + 1] === '/')) i += 1;
@@ -80,7 +81,6 @@ function lexTs(src) {
       continue;
     }
 
-    // Regex literal
     if (ch === '/' && canStartRegex()) {
       i += 1;
       let inClass = false;
@@ -102,7 +102,6 @@ function lexTs(src) {
       continue;
     }
 
-    // Single or double quoted string
     if (ch === "'" || ch === '"') {
       const quote = ch;
       i += 1;
@@ -121,7 +120,6 @@ function lexTs(src) {
       continue;
     }
 
-    // Template literal (emits static string chunks and lexes ${...} expressions)
     if (ch === '`') {
       i += 1;
       let val = '';
@@ -141,14 +139,14 @@ function lexTs(src) {
           val = '';
           i += 2;
           let depth = 1;
-          let exprStart = i;
+          const exprStart = i;
           while (i < n && depth > 0) {
             if (src[i] === '{') depth += 1;
             else if (src[i] === '}') depth -= 1;
             if (depth > 0) i += 1;
           }
           tokens.push(...lexTs(src.slice(exprStart, i)));
-          i += 1; // consume closing }
+          i += 1;
           continue;
         }
         val += src[i];
@@ -157,23 +155,20 @@ function lexTs(src) {
       continue;
     }
 
-    // Number literal
     if (/[0-9]/.test(ch)) {
-      let start = i;
+      const start = i;
       while (i < n && /[0-9._xXa-fA-F]/.test(src[i])) i += 1;
       tokens.push({ type: 'number', value: src.slice(start, i) });
       continue;
     }
 
-    // Identifier
     if (/[A-Za-z_$]/.test(ch)) {
-      let start = i;
+      const start = i;
       while (i < n && /[A-Za-z0-9_$]/.test(src[i])) i += 1;
       tokens.push({ type: 'ident', value: src.slice(start, i) });
       continue;
     }
 
-    // Multi-char punctuator (=>)
     if (ch === '=' && next === '>') {
       tokens.push({ type: 'punct', value: '=>' });
       i += 2;
@@ -185,6 +180,30 @@ function lexTs(src) {
   }
 
   return tokens;
+}
+
+function readWebpDimensions(buf) {
+  if (buf.length < 30 || buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') {
+    return null;
+  }
+  const chunk = buf.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') {
+    const width = 1 + buf.readUIntLE(24, 3);
+    const height = 1 + buf.readUIntLE(27, 3);
+    return { width, height };
+  }
+  if (chunk === 'VP8 ' && buf.length >= 30) {
+    const width = buf.readUInt16LE(26) & 0x3fff;
+    const height = buf.readUInt16LE(28) & 0x3fff;
+    return { width, height };
+  }
+  if (chunk === 'VP8L' && buf.length >= 25) {
+    const bits = buf.readUInt32LE(21);
+    const width = (bits & 0x3fff) + 1;
+    const height = ((bits >> 14) & 0x3fff) + 1;
+    return { width, height };
+  }
+  return null;
 }
 
 const tsFiles = walkFiles(path.join(ROOT, 'src'), (f) => f.endsWith('.ts'));
@@ -237,6 +256,7 @@ const BANNED_CODE_TERMS = [
   /分数/,
 ];
 const HARDCODED_RENDERER_RESIDENTS = /\b(Baker Pip|Postman Leo)\b/;
+const TS_SUPPRESSION_RE = /@ts-(?:ignore|expect-error|nocheck)\b/;
 
 function isEnglishOnlyModule(r) {
   return (
@@ -245,6 +265,8 @@ function isEnglishOnlyModule(r) {
     r.startsWith('src/quests/') ||
     r.startsWith('src/content/') ||
     r.startsWith('src/game/scenes/') ||
+    r.startsWith('src/game/stage/') ||
+    r === 'src/game/hud-render.ts' ||
     r === 'src/woz/stage-renderers.ts' ||
     r === 'src/woz/svg-art.ts'
   );
@@ -261,6 +283,9 @@ for (const file of prodTsFiles) {
       if (!inChristmas && /(^|\/)christmas(\/|$)/.test(mod)) {
         fail('dual-app-isolation', r, `Sproutalk module must not import from src/christmas ("${mod}")`);
       }
+      if (!inChristmas && mod === 'phaser') {
+        fail('sproutalk-no-phaser', r, 'Sproutalk uses lightweight Canvas2D stage and must not import "phaser"');
+      }
       if (inChristmas && mod.startsWith('.')) {
         const resolved = rel(path.resolve(path.dirname(file), mod));
         if (!resolved.startsWith('src/christmas/')) {
@@ -274,6 +299,14 @@ for (const file of prodTsFiles) {
 for (const file of sproutalkProdTsFiles) {
   const r = rel(file);
   const raw = fs.readFileSync(file, 'utf8');
+  const lineCount = raw.split(/\r?\n/).length;
+  if (lineCount > MAX_PROD_LOC) {
+    fail('file-loc-cap', r, `${lineCount} lines exceeds ${MAX_PROD_LOC}-line refactor ceiling`);
+  }
+  if (TS_SUPPRESSION_RE.test(raw)) {
+    fail('no-ts-suppression', r, 'contains forbidden @ts-ignore / @ts-expect-error / @ts-nocheck directive');
+  }
+
   const tokens = lexTs(raw);
   const isPure = PURE_DIRS.some((d) => r.startsWith(d));
   const isEnglishOnly = isEnglishOnlyModule(r);
@@ -329,6 +362,22 @@ for (const file of sproutalkProdTsFiles) {
         fail('deterministic-offline-core', r, 'uses Math.random() in deterministic core');
       }
 
+      // Wall-clock check in pure deterministic modules (Date.now / new Date / performance.now)
+      if (isPure) {
+        if (
+          tok.value === 'now' &&
+          prev?.type === 'punct' &&
+          prev.value === '.' &&
+          tokens[idx - 2]?.type === 'ident' &&
+          (tokens[idx - 2].value === 'Date' || tokens[idx - 2].value === 'performance')
+        ) {
+          fail('pure-logic-no-wall-clock', r, `uses ${tokens[idx - 2].value}.now() in deterministic core`);
+        }
+        if (tok.value === 'Date' && prev?.type === 'ident' && prev.value === 'new') {
+          fail('pure-logic-no-wall-clock', r, 'uses new Date() in deterministic core');
+        }
+      }
+
       // Audio gain cap in src/audio/sfx.ts
       if (r === 'src/audio/sfx.ts') {
         if (
@@ -372,7 +421,6 @@ for (const file of sproutalkProdTsFiles) {
     }
   }
 
-  // No dangling references to deleted docs/*.md inside src/ comments or code
   const danglingDoc = raw.match(/docs\/[a-z0-9_/-]+\.md/i);
   if (danglingDoc && !fs.existsSync(path.join(ROOT, danglingDoc[0]))) {
     fail('no-dangling-doc-ref', r, `references deleted doc "${danglingDoc[0]}"`);
@@ -385,21 +433,38 @@ if (fs.existsSync(sfxFile) && !fs.readFileSync(sfxFile, 'utf8').includes('MAX_SF
   fail('sfx-gain-cap', 'src/audio/sfx.ts', 'missing exported MAX_SFX_GAIN constant');
 }
 
-// 5. Art asset dimensions cap: PNGs under public/assets/art must be landscape with width <= 1280px.
+// 5. Art asset budget & dimensions cap: WebP/PNG under public/assets/art must be landscape, <= 1280px, <= 400KB.
 const artDir = path.join(ROOT, 'public/assets/art');
-for (const file of walkFiles(artDir, (f) => f.endsWith('.png'))) {
+const artFiles = walkFiles(artDir, (f) => f.endsWith('.png') || f.endsWith('.webp'));
+if (artFiles.length === 0) {
+  fail('art-asset-missing', 'public/assets/art', 'expected storybook art assets under public/assets/art');
+}
+for (const file of artFiles) {
   const buf = fs.readFileSync(file);
-  if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') {
-    fail('art-asset-png', rel(file), 'invalid PNG header');
+  if (buf.length > MAX_ART_BYTES) {
+    fail(
+      'art-asset-bytes',
+      rel(file),
+      `size ${Math.round(buf.length / 1024)}KB exceeds ${Math.round(MAX_ART_BYTES / 1024)}KB budget (compress to WebP)`,
+    );
+  }
+  let dims = null;
+  if (file.endsWith('.png')) {
+    if (buf.length >= 24 && buf.toString('ascii', 1, 4) === 'PNG') {
+      dims = { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    }
+  } else if (file.endsWith('.webp')) {
+    dims = readWebpDimensions(buf);
+  }
+  if (!dims) {
+    fail('art-asset-header', rel(file), 'invalid PNG/WebP header');
     continue;
   }
-  const width = buf.readUInt32BE(16);
-  const height = buf.readUInt32BE(20);
-  if (width > 1280) {
-    fail('art-asset-width', rel(file), `width ${width}px exceeds 1280px cap`);
+  if (dims.width > MAX_ART_WIDTH) {
+    fail('art-asset-width', rel(file), `width ${dims.width}px exceeds ${MAX_ART_WIDTH}px cap`);
   }
-  if (width <= height) {
-    fail('art-asset-aspect', rel(file), `expected landscape art, got ${width}x${height}`);
+  if (dims.width <= dims.height) {
+    fail('art-asset-aspect', rel(file), `expected landscape art, got ${dims.width}x${dims.height}`);
   }
 }
 
@@ -465,4 +530,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('Invariant lint passed (8 rule groups checked, 0 violations).');
+console.log('Invariant lint passed (10 rule groups checked, 0 violations).');

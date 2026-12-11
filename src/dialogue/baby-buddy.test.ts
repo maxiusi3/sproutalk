@@ -25,6 +25,8 @@ describe('baby buddy persona', () => {
     expect(
       extractBuddyMimicPhrase('ask_yes_no', { questionForm: 'can', abilities: ['ability:fly'] }),
     ).toBe('can it fly');
+    expect(extractBuddyMimicPhrase('ask_need', {})).toBe("what's wrong");
+    expect(extractBuddyMimicPhrase('ask_need', { condition: 'feel:hungry' })).toBe('are you hungry');
   });
 
   it('mimics warmly on regular turns and makes a cute self-corrected slip every 3rd turn', () => {

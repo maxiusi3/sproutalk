@@ -42,6 +42,17 @@ export function evaluateOffer(clauses: readonly ClauseAnalysis[], ctx: IntentCon
     };
   }
 
+  // 1b. 明确问候或询问需求（"What is wrong?", "What's wrong?"）优先于弱别名物品误匹配
+  const hasExplicitWhatsWrong = allSpans.some((s) => s.concept.id === 'polite:whats_wrong');
+  if (hasExplicitWhatsWrong && !hasGiveCue) {
+    const slots: Record<string, unknown> = {};
+    if (feelingSpans[0]) slots.condition = feelingSpans[0].concept.id;
+    return {
+      rankScore: 3.9,
+      understanding: { result: 'understood', heard: '', intent: 'ask_need', slots, unknownTokens },
+    };
+  }
+
   // 2. 提供了物品
   if (itemSpans.length > 0) {
     const slots: Record<string, unknown> = { item: itemSpans[0].concept.id };

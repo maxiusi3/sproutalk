@@ -128,6 +128,11 @@ export function extractBuddyMimicPhrase(
     return adj ? `is it ${adj}` : undefined;
   }
 
+  if (intent === 'ask_need') {
+    const cond = lookupSingle(slots.condition, index);
+    return cond ? `are you ${cond.canonical}` : "what's wrong";
+  }
+
   return undefined;
 }
 

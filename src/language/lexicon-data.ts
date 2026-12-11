@@ -490,7 +490,7 @@ const POLITES: readonly Concept[] = [
   c('polite:does_it_like', 'polite', 'does it like', { synonyms: ['does it eat', 'does it love'], asrAliases: ['does it light', 'does it right'] }),
   c('polite:does_it_live', 'polite', 'does it live', { synonyms: ['is it in'], asrAliases: ['does it leaf', 'does it left'] }),
   c('polite:i_think', 'polite', 'i think', { synonyms: ['my guess', 'i guess'], asrAliases: ['i thank', 'i sink'] }),
-  c('polite:whats_wrong', 'polite', 'whats wrong', { synonyms: ['are you okay', 'are you alright'], asrAliases: ['what long', 'what song'] }),
+  c('polite:whats_wrong', 'polite', 'whats wrong', { synonyms: ['what is wrong', 'are you okay', 'are you alright'], asrAliases: ['what long', 'what song'] }),
   c('polite:good', 'polite', 'good', { synonyms: ['great', 'awesome', 'cool', 'nice'], asrAliases: ['got', 'wood', 'food'] }),
 ];
 

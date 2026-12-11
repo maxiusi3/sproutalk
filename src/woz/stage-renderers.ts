@@ -146,7 +146,12 @@ export function renderQuestVisualStage(
             <div class="cauldron-effect" data-testid="cauldron-effect">${escapeHtml(cauldronEffectText(viewState.lastCauldronEffect))}</div>
           </div>
           <div class="basket-tray" data-testid="basket-list">
-            ${renderBasketChips(viewState.basket)}
+            ${renderBasketChips(
+              viewState.basket,
+              viewState.lastCauldronEffect === 'too_many_splash'
+                ? 'Oops! Splash — try again!'
+                : 'Pot is empty',
+            )}
           </div>
         </section>
       </div>`;
