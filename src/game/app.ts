@@ -46,6 +46,7 @@ import { createTelemetryStore } from '../telemetry/analytics';
 import { downloadCorpusJsonl, type RecordedUtterance } from '../woz/corpus-log';
 import { renderGalleryHudHtml, renderHubHtml, renderQuestHtml } from './hud-render';
 import { createModalsController } from './modals';
+import { registerAppServiceWorker } from './pwa';
 import { mountAppShell } from './shell-template';
 import { createStorybookStage } from './stage/canvas-stage';
 
@@ -673,6 +674,7 @@ export function mountSproutalkApp(root: HTMLElement): void {
 
   renderStage();
   updateDock();
+  registerAppServiceWorker();
 
   if (isWeChat && !isGalleryBoot) {
     modals.openWechatGuide();
